@@ -26,6 +26,7 @@
 1. [Acceptance Tests](https://github.com/jp7internet/laravel-apz/wiki/Acceptance-Tests)
 1. [Continuous Integration](https://github.com/jp7internet/laravel-apz/wiki/Continuous-Integration)
 1. [Deploy with Heroku](https://github.com/jp7internet/laravel-apz/wiki/Deploy-with-Heroku)
+1. [Deploy with Forge](https://github.com/jp7internet/laravel-apz/wiki/Deploy-with-Forge)
 1. [Update README](https://github.com/jp7internet/laravel-apz/wiki/Update-README)
 
 #### How to Run the App
