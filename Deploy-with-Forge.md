@@ -103,6 +103,10 @@ php artisan migrate --force
 
 ![Add worker with Redis to process queues](https://raw.githubusercontent.com/wiki/jp7internet/laravel-apz/images/forge-site-worker.png)
 
+##### Add scheduler to run commands on every hour
+
+![Add scheduler to run commands on every hour](https://raw.githubusercontent.com/wiki/jp7internet/laravel-apz/images/forge-server-schedule.png)
+
 ##### Get Papertrail host
 
 ```bash
