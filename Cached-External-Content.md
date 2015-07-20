@@ -19,8 +19,7 @@ class WeatherApi
 
     public function data()
     {
-        $data = Cache::get('Weather.reads');
-        return ($data) ?: $this->update();
+        return Cache::get('Weather.reads') ?: $this->update();
     }
 
     public function update($urlApi = 'http://api.openweathermap.org/data/2.5/weather?q=Sao_Paulo,br&units=metric')
