@@ -103,8 +103,14 @@ php artisan migrate --force
 
 ![Add worker with Redis to process queues](https://raw.githubusercontent.com/wiki/jp7internet/laravel-apz/images/forge-site-worker.png)
 
-##### Add Papertrail
+##### Get Papertrail host
+
+```bash
+open https://papertrailapp.com/systems/setup
+```
 
 ![Get Papertrail host](https://raw.githubusercontent.com/wiki/jp7internet/laravel-apz/images/papertrail-host.png)
+
+##### Add Papertrail to Forge server
 
 ![Add Papertrail to Forge server](https://raw.githubusercontent.com/wiki/jp7internet/laravel-apz/images/forge-server-papertrail.png)
