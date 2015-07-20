@@ -41,21 +41,6 @@ nano resources/views/emails/article.blade.php
 </p>
 ```
 
-##### Autoload mailers with composer
-
-```bash
-nano composer.json
-```
-
-```yml
-    ...
-    "classmap": [
-        ...
-        "app/Mailers"
-    ],
-    ...
-```
-
 ##### Change configurations default e-mail from environment
 
 ```bash
