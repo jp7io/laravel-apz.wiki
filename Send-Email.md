@@ -83,7 +83,7 @@ MAIL_USERNAME=youruser
 MAIL_PASSWORD=yourpassword
 MAIL_ENCRYPTION=null
 MAIL_ADDRESS=youruser@yourmail.com
-MAIL_NAME=Your Name
+MAIL_NAME="Laravel Apz"
 MAIL_PRETEND=true
 ```
 
