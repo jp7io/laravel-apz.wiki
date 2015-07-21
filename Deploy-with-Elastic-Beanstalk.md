@@ -95,7 +95,7 @@ container_commands:
 ```
 
 ```bash
-nano .ebextensions/02-install-nodejs.config
+nano .ebextensions/02-npm-bower-gulp.config
 ```
 
 ```yml
