@@ -12,6 +12,17 @@ composer create-project laravel/laravel laravel-apz --prefer-dist
 cd laravel-apz
 ```
 
+##### Change .gitignore to ignore any .env except .env.example
+
+```bash
+nano .gitignore 
+```
+
+```bash
+.env*
+!.env.example
+```
+
 ##### Change default database to sqlite
 
 ```bash
