@@ -12,61 +12,30 @@ brew install aws-elasticbeanstalk
 eb init laravel-apz --platform php5.5
 ```
 
-##### Config
-
-```bash
-nano .elasticbeanstalk/laravel-apz.cfg.yml
-```
-
-```yml
-EnvironmentConfigurationMetadata:
-  Description: Basic configuration to run Laravel Apz.
-  DateModified: '1437419238000'
-  DateCreated: '1437419238000'
-AWSConfigurationTemplateVersion: 1.1.0.0
-EnvironmentTier:
-  Name: WebServer
-  Type: Standard
-SolutionStack: 64bit Amazon Linux 2015.03 v1.4.3 running PHP 5.5
-OptionSettings:
-  aws:elb:loadbalancer:
-    CrossZone: true
-  aws:elasticbeanstalk:command:
-    BatchSize: '30'
-    BatchSizeType: Percentage
-  aws:autoscaling:launchconfiguration:
-    IamInstanceProfile: aws-elasticbeanstalk-ec2-role
-  aws:elb:policies:
-    ConnectionDrainingEnabled: true
-  aws:autoscaling:updatepolicy:rollingupdate:
-    RollingUpdateType: Health
-    RollingUpdateEnabled: true
-  aws:elb:healthcheck:
-    Interval: '30'
-  aws:elasticbeanstalk:container:php:phpini:
-    document_root: '/public'
-    composer_options: '--no-dev'
-```
-
-##### Create instance using config
-
-```bash
-eb create laravel-apz-dev \
-   --instance_type t1.micro \
-   --single \
-   --database \
-   --database.username laravelapz \
-   --database.password DATABASE_PASSWORD
-```
-
-##### Pre build scripts
+##### Basic config
 
 ```bash
 mkdir .ebextensions
 ```
 
 ```bash
-nano .ebextensions/00-install-nodejs.config
+nano .ebextensions/00-option-settings.config
+```
+
+```yml
+option_settings:
+  - namespace: aws:elasticbeanstalk:container:php:phpini
+    option_name: document_root
+    value: '/public'
+  - namespace: aws:elasticbeanstalk:container:php:phpini
+    option_name: composer_options
+    value: '--no-dev'
+```
+
+##### Pre build scripts
+
+```bash
+nano .ebextensions/01-install-nodejs.config
 ```
 
 ```yml
@@ -84,26 +53,18 @@ commands:
 ##### Post build scripts
 
 ```bash
-nano .ebextensions/01-artisan-migrate.config
+nano .ebextensions/02-deploy-script.config
 ```
 
 ```yml
 container_commands:
-   01artisanMigrate:
-      command: "php artisan migrate --force"
-```
-
-```bash
-nano .ebextensions/02-npm-bower-gulp.config
-```
-
-```yml
-container_commands:
-  01npmInstall:
+  01artisanMigrate:
+    command: "php artisan migrate --force"
+  02npmInstall:
     command: "sudo npm install"
-  02bowerInstall:
+  03bowerInstall:
     command: "sudo ./node_modules/.bin/bower install --allow-root"
-  03gulp:
+  04gulp:
     command: "sudo ./node_modules/.bin/gulp --production"
 ```
 
@@ -112,6 +73,17 @@ container_commands:
 ```bash
 git add .
 git commit -m "Add config to deploy with Elastic Beanstalk"
+```
+
+##### Create instance using config
+
+```bash
+eb create laravel-apz-dev \
+   --instance_type t1.micro \
+   --single \
+   --database \
+   --database.username laravelapz \
+   --database.password DATABASE_PASSWORD
 ```
 
 ##### Set environment variables
