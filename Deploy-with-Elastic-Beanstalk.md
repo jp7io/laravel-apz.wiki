@@ -30,7 +30,7 @@ nano .ebextensions/01-papertrail.config
 
 ```yml
 sources:
-  /home/ec2-user: https://github.com/papertrail/remote_syslog2/releases/download/0.14/remote_syslog_linux_amd64.tar.gz
+  /home/ec2-user: https://github.com/papertrail/remote_syslog2/releases/download/v0.14/remote_syslog_linux_amd64.tar.gz
 
 files:
   "/etc/log_files.yml":
