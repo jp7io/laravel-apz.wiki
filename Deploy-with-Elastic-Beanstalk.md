@@ -51,7 +51,13 @@ OptionSettings:
 ##### Create instance using config
 
 ```bash
-eb create --cfg=laravel-apz
+eb create \
+   --cfg=laravel-apz \
+   --instance_type t1.micro \
+   --single \
+   --database \
+   --database.username laravel_apz \
+   --database.password DATABASE_PASSWORD
 ```
 
 ##### Pre build scripts
