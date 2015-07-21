@@ -9,7 +9,7 @@ brew install aws-elasticbeanstalk
 ##### Init
 
 ```bash
-eb init
+eb init laravel-apz --platform php5.5
 ```
 
 ##### Config
@@ -55,7 +55,6 @@ eb create \
    --cfg=laravel-apz \
    --instance_type t1.micro \
    --single \
-   --platform php5.5 \
    --database \
    --database.username laravel_apz \
    --database.password DATABASE_PASSWORD
