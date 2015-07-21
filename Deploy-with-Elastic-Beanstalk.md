@@ -118,6 +118,10 @@ git commit -m "Add config to deploy with Elastic Beanstalk"
 ##### Set environment variables
 
 ```bash
+source .env
+```
+
+```bash
 eb setenv \
 APP_DEBUG=false \
 APP_ENV=production \
