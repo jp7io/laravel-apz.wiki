@@ -167,15 +167,6 @@ eb deploy
 eb open
 ```
 
-##### Create worker instance
-
-```bash
-eb create laravel-apz-worker-dev \
-   --instance_type t1.micro \
-   --single \
-   --tier worker
-```
-
 ##### Add AWS SDK
 
 ```bash
@@ -183,6 +174,10 @@ composer require aws/aws-sdk-php-laravel
 ```
 
 ##### Change queue config to allow env variables
+
+```bash
+nano config/queue.php 
+```
 
 ```php
 ...
@@ -196,6 +191,50 @@ composer require aws/aws-sdk-php-laravel
 ...
 ```
 
+##### Create a route for queue
+
+```bash
+nano app/Http/routes.php 
+```
+
+```php
+...
+Route::post('queue/receive', function () {
+    return Queue::marshal();
+});
+```
+
+##### Add queue url config
+
+```bash
+nano .ebextensions/02-option-settings.config
+```
+
+```yml
+option_settings:
+  ...
+  - namespace: aws:elasticbeanstalk:sqsd
+    option_name: WorkerQueueURL
+    value: 'http://yourAppHost.elasticbeanstalk.com/queue/receive'
+```
+
+##### Add Simple Queue Service config to Git
+
+```bash
+git add .
+git commit -m "Add config to use Simple Queue Service"
+```
+
+##### Create worker instance
+
+```bash
+eb create laravel-apz-worker-dev \
+   --instance_type t1.micro \
+   --single \
+   --tier worker
+eb use laravel-apz-worker-dev
+```
+
 ##### Add AWS/SQS credentials to .env
 
 ```bash
@@ -203,8 +242,55 @@ nano .env
 ```
 
 ```bash
+...
+QUEUE_DRIVER=sqs
+...
 SQS_PUBLIC_KEY=
 SQS_SECRET_KEY=
 SQS_URL=
 SQS_REGION=
+```
+
+##### Set environment variables
+
+```bash
+source .env
+```
+
+```bash
+eb setenv \
+APP_DEBUG=false \
+APP_ENV=production \
+APP_KEY=$APP_KEY \
+APP_LOG=syslog \
+APP_URL=http://laravel-apz.domain \
+CACHE_DRIVER=redis \
+HOST_NAME=laravel-apz.domain \
+DB_CONNECTION=mysql \
+DB_DATABASE=ebdb \
+DB_HOST=DB_HOST \
+DB_PASSWORD=DB_PASSWORD \
+DB_USERNAME=laravelapz \
+MAIL_DRIVER=smtp \
+MAIL_HOST=YOUR_MAIL_HOST \
+MAIL_PORT=YOUR_MAIL_PORT \
+MAIL_USERNAME=YOUR_MAIL_USERNAME \
+MAIL_PASSWORD=YOUR_MAIL_PASSWORD \
+MAIL_ADDRESS=equipe@jp7.com.br \
+MAIL_NAME="Laravel Apz" \
+QUEUE_DRIVER=redis \
+RECAPTCHA_PUBLIC_KEY=$RECAPTCHA_PUBLIC_KEY \
+RECAPTCHA_PRIVATE_KEY=$RECAPTCHA_PRIVATE_KEY \
+REDIS_HOST=AWS_REDIS_HOST \
+SESSION_DRIVER=file \
+SQS_PUBLIC_KEY=$SQS_PUBLIC_KEY \
+SQS_SECRET_KEY=$SQS_SECRET_KEY \
+SQS_URL=$SQS_URL \
+SQS_REGION=$SQS_REGION
+```
+
+##### Deploy
+
+```bash
+eb deploy
 ```
