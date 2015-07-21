@@ -22,7 +22,7 @@ mkdir .ebextensions
 wget https://gist.githubusercontent.com/leonsodhi/8eb28e06b2c35c136bf8/raw/6e6832c1328e04e4530e51cc6cf2d09b79d0563c/01papertrail.config -P .ebextensions -O 01-papertrail.config
 ```
 
-##### Set Papertrail host and port
+##### Set Papertrail version, files, hostname, host and port
 
 ```bash
 nano .ebextensions/01-papertrail.config
