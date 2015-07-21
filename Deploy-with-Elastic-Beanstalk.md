@@ -118,7 +118,7 @@ eb create laravel-apz-dev \
    --single \
    --database \
    --database.username laravelapz \
-   --database.password RDS_DB_PASSWORD
+   --database.password DB_PASSWORD
 ```
 
 ##### Set environment variables
@@ -138,8 +138,8 @@ CACHE_DRIVER=redis \
 HOST_NAME=laravel-apz.domain \
 DB_CONNECTION=mysql \
 DB_DATABASE=ebdb \
-DB_HOST=RDS_DB_HOST \
-DB_PASSWORD=RDS_DB_PASSWORD \
+DB_HOST=DB_HOST \
+DB_PASSWORD=DB_PASSWORD \
 DB_USERNAME=laravelapz \
 MAIL_DRIVER=smtp \
 MAIL_HOST=YOUR_MAIL_HOST \
