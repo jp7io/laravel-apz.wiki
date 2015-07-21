@@ -51,12 +51,11 @@ OptionSettings:
 ##### Create instance using config
 
 ```bash
-eb create \
-   --cfg=laravel-apz \
+eb create laravel-apz-dev \
    --instance_type t1.micro \
    --single \
    --database \
-   --database.username laravel_apz \
+   --database.username laravelapz \
    --database.password DATABASE_PASSWORD
 ```
 
@@ -134,7 +133,7 @@ DB_CONNECTION=mysql \
 DB_DATABASE=RDS_DB_NAME \
 DB_HOST=RDS_DB_HOST \
 DB_PASSWORD=RDS_DB_PASSWORD \
-DB_USERNAME=laravel_apz \
+DB_USERNAME=laravelapz \
 MAIL_DRIVER=smtp \
 MAIL_HOST=YOUR_MAIL_HOST \
 MAIL_PORT=YOUR_MAIL_PORT \
