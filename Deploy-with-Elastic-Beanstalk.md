@@ -138,17 +138,17 @@ CACHE_DRIVER=redis \
 HOST_NAME=laravel-apz.domain \
 DB_CONNECTION=mysql \
 DB_DATABASE=ebdb \
-DB_HOST=DB_HOST \
-DB_PASSWORD=DB_PASSWORD \
+DB_HOST=$DB_HOST \
+DB_PASSWORD=$DB_PASSWORD \
 DB_USERNAME=laravelapz \
 MAIL_DRIVER=smtp \
-MAIL_HOST=YOUR_MAIL_HOST \
-MAIL_PORT=YOUR_MAIL_PORT \
-MAIL_USERNAME=YOUR_MAIL_USERNAME \
-MAIL_PASSWORD=YOUR_MAIL_PASSWORD \
+MAIL_HOST=$MAIL_HOST \
+MAIL_PORT=$MAIL_PORT \
+MAIL_USERNAME=$MAIL_USERNAME \
+MAIL_PASSWORD=$MAIL_PASSWORD \
 MAIL_ADDRESS=equipe@jp7.com.br \
 MAIL_NAME="Laravel Apz" \
-QUEUE_DRIVER=redis \
+QUEUE_DRIVER=sqs \
 RECAPTCHA_PUBLIC_KEY=$RECAPTCHA_PUBLIC_KEY \
 RECAPTCHA_PRIVATE_KEY=$RECAPTCHA_PRIVATE_KEY \
 REDIS_HOST=AWS_REDIS_HOST \
@@ -176,7 +176,7 @@ composer require aws/aws-sdk-php-laravel
 ##### Change queue config to allow env variables
 
 ```bash
-nano config/queue.php 
+nano config/queue.php
 ```
 
 ```php
@@ -194,7 +194,7 @@ nano config/queue.php
 ##### Create a route for queue
 
 ```bash
-nano app/Http/routes.php 
+nano app/Http/routes.php
 ```
 
 ```php
@@ -214,8 +214,8 @@ nano .ebextensions/02-option-settings.config
 option_settings:
   ...
   - namespace: aws:elasticbeanstalk:sqsd
-    option_name: WorkerQueueURL
-    value: 'http://yourAppHost.elasticbeanstalk.com/queue/receive'
+    option_name: HttpPath
+    value: '/queue/receive'
 ```
 
 ##### Add Simple Queue Service config to Git
@@ -232,6 +232,9 @@ eb create laravel-apz-worker-dev \
    --instance_type t1.micro \
    --single \
    --tier worker
+```
+
+```bash
 eb use laravel-apz-worker-dev
 ```
 
@@ -268,17 +271,17 @@ CACHE_DRIVER=redis \
 HOST_NAME=laravel-apz.domain \
 DB_CONNECTION=mysql \
 DB_DATABASE=ebdb \
-DB_HOST=DB_HOST \
-DB_PASSWORD=DB_PASSWORD \
+DB_HOST=$DB_HOST \
+DB_PASSWORD=$DB_PASSWORD \
 DB_USERNAME=laravelapz \
 MAIL_DRIVER=smtp \
-MAIL_HOST=YOUR_MAIL_HOST \
-MAIL_PORT=YOUR_MAIL_PORT \
-MAIL_USERNAME=YOUR_MAIL_USERNAME \
-MAIL_PASSWORD=YOUR_MAIL_PASSWORD \
+MAIL_HOST=$MAIL_HOST \
+MAIL_PORT=$MAIL_PORT \
+MAIL_USERNAME=$MAIL_USERNAME \
+MAIL_PASSWORD=$MAIL_PASSWORD \
 MAIL_ADDRESS=equipe@jp7.com.br \
 MAIL_NAME="Laravel Apz" \
-QUEUE_DRIVER=redis \
+QUEUE_DRIVER=sqs \
 RECAPTCHA_PUBLIC_KEY=$RECAPTCHA_PUBLIC_KEY \
 RECAPTCHA_PRIVATE_KEY=$RECAPTCHA_PRIVATE_KEY \
 REDIS_HOST=AWS_REDIS_HOST \
