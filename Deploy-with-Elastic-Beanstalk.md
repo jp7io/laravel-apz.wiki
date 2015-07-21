@@ -12,14 +12,49 @@ brew install aws-elasticbeanstalk
 eb init laravel-apz --platform php5.5
 ```
 
-##### Basic config
+##### Download Papertrail config
 
 ```bash
 mkdir .ebextensions
 ```
 
 ```bash
-nano .ebextensions/00-option-settings.config
+wget https://gist.githubusercontent.com/leonsodhi/8eb28e06b2c35c136bf8/raw/6e6832c1328e04e4530e51cc6cf2d09b79d0563c/01papertrail.config -P .ebextensions -O 01-papertrail.config
+```
+
+##### Set Papertrail config
+
+```bash
+nano .ebextensions/01-papertrail.config
+```
+
+```yml
+sources:
+  /home/ec2-user: https://github.com/papertrail/remote_syslog2/releases/download/0.14/remote_syslog_linux_amd64.tar.gz
+
+files:
+  "/etc/log_files.yml":
+    mode: "00644"
+    owner: root
+    group: root
+    encoding: plain
+    content: |
+      files:
+        - /var/log/eb-activity.log
+        - /var/log/httpd/error_log
+        - /var/log/messages
+      hostname: <YOUR-APP-NAME>
+      destination:
+        host: <YOUR-LOG-DESTINATION>
+        port: <YOUR-PORT-NUMBER>
+        protocol: tls
+...
+```
+
+##### Basic config
+
+```bash
+nano .ebextensions/02-option-settings.config
 ```
 
 ```yml
@@ -35,7 +70,7 @@ option_settings:
 ##### Pre build scripts
 
 ```bash
-nano .ebextensions/01-install-nodejs.config
+nano .ebextensions/03-install-nodejs.config
 ```
 
 ```yml
@@ -53,7 +88,7 @@ commands:
 ##### Post build scripts
 
 ```bash
-nano .ebextensions/02-deploy-script.config
+nano .ebextensions/04-deploy-script.config
 ```
 
 ```yml
