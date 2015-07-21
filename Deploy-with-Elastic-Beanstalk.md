@@ -83,7 +83,7 @@ eb create laravel-apz-dev \
    --single \
    --database \
    --database.username laravelapz \
-   --database.password DATABASE_PASSWORD
+   --database.password RDS_DB_PASSWORD
 ```
 
 ##### Set environment variables
