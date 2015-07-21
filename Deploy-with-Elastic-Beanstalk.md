@@ -110,7 +110,7 @@ git add .
 git commit -m "Add config to deploy with Elastic Beanstalk"
 ```
 
-##### Create instance using config
+##### Create instance
 
 ```bash
 eb create laravel-apz-dev \
@@ -165,4 +165,46 @@ eb deploy
 
 ```bash
 eb open
+```
+
+##### Create worker instance
+
+```bash
+eb create laravel-apz-worker-dev \
+   --instance_type t1.micro \
+   --single \
+   --tier worker
+```
+
+##### Add AWS SDK
+
+```bash
+composer require aws/aws-sdk-php-laravel
+```
+
+##### Change queue config to allow env variables
+
+```php
+...
+'sqs' => [
+    'driver' => 'sqs',
+    'key'    => env('SQS_PUBLIC_KEY', 'your-public-key'),
+    'secret' => env('SQS_SECRET_KEY', 'your-secret-key'),
+    'queue'  => env('SQS_URL', 'your-queue-url'),
+    'region' => env('SQS_REGION', 'us-east-1'),
+],
+...
+```
+
+##### Add AWS/SQS credentials to .env
+
+```bash
+nano .env
+```
+
+```bash
+SQS_PUBLIC_KEY=
+SQS_SECRET_KEY=
+SQS_URL=
+SQS_REGION=
 ```
