@@ -55,6 +55,7 @@ eb create \
    --cfg=laravel-apz \
    --instance_type t1.micro \
    --single \
+   --platform php5.5 \
    --database \
    --database.username laravel_apz \
    --database.password DATABASE_PASSWORD
