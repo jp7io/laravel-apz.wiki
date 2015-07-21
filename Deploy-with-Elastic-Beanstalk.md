@@ -63,6 +63,10 @@ eb create \
 ##### Pre build scripts
 
 ```bash
+mkdir .ebextensions
+```
+
+```bash
 nano .ebextensions/00-install-nodejs.config
 ```
 
