@@ -40,7 +40,10 @@ files:
     encoding: plain
     content: |
       files:
+        - /var/log/aws-sqsd/default.log
         - /var/log/eb-activity.log
+        - /var/log/eb-commandprocessor.log
+        - /var/log/eb-version-deployment.log
         - /var/log/httpd/error_log
         - /var/log/messages
       hostname: laravel-apz
