@@ -119,6 +119,7 @@ git commit -m "Add config to deploy with Elastic Beanstalk"
 eb create laravel-apz-dev \
    --instance_type t1.micro \
    --single \
+   --instance_profile aws-elasticbeanstalk-ec2-role \
    --database \
    --database.username laravelapz \
    --database.password DB_PASSWORD
@@ -234,7 +235,8 @@ git commit -m "Add config to use Simple Queue Service"
 eb create laravel-apz-worker-dev \
    --instance_type t1.micro \
    --single \
-   --tier worker
+   --tier worker \
+   --instance_profile aws-elasticbeanstalk-ec2-worker-role
 ```
 
 ```bash
