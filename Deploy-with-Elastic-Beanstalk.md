@@ -122,7 +122,8 @@ eb create laravel-apz-dev \
    --instance_profile aws-elasticbeanstalk-ec2-role \
    --database \
    --database.username laravelapz \
-   --database.password DB_PASSWORD
+   --database.password DB_PASSWORD \
+   --keyname KEYNAME
 ```
 
 ##### Set environment variables
@@ -236,7 +237,8 @@ eb create laravel-apz-worker-dev \
    --instance_type t1.micro \
    --single \
    --tier worker \
-   --instance_profile aws-elasticbeanstalk-ec2-worker-role
+   --instance_profile aws-elasticbeanstalk-ec2-worker-role \
+   --keyname KEYNAME
 ```
 
 ```bash
