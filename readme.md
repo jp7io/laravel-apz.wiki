@@ -51,7 +51,7 @@ MAIL_PASSWORD=null
 MAIL_ENCRYPTION=null
 
 MAIL_ADDRESS=youruser@yourmail.com
-MAIL_NAME=Your Name
+MAIL_NAME="Laravel Apz"
 
 RECAPTCHA_PUBLIC_KEY=YourCaptchaPublicKey
 RECAPTCHA_PRIVATE_KEY=YourCaptchaPrivateKey
