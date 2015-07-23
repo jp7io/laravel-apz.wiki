@@ -31,4 +31,4 @@
 
 #### How to Run the App
 
-[Getting Started](https://github.com/jp7internet/laravel-apz/wiki/readme)
+[Getting Started](https://github.com/jp7internet/laravel-apz/wiki/Run-the-App)
