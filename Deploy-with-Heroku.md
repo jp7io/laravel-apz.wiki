@@ -108,32 +108,33 @@ heroku config:get REDIS_URL
 ##### Set ENV variables to Heroku
 
 ```bash
-heroku config:set APP_DEBUG=false
-heroku config:set APP_ENV=production
-heroku config:set APP_KEY=
-heroku config:set APP_LOG=single
-heroku config:set APP_URL=http://$HOST_NAME_HEROKU
-heroku config:set CACHE_DRIVER=redis
-heroku config:set HOST_NAME=$HOST_NAME_HEROKU
-heroku config:set DB_CONNECTION=pgsql
-heroku config:set DB_DATABASE=
-heroku config:set DB_HOST=
-heroku config:set DB_PASSWORD=
-heroku config:set DB_USERNAME=
-heroku config:set MAIL_DRIVER=smtp
-heroku config:set MAIL_HOST=$MAIL_HOST
-heroku config:set MAIL_PORT=$MAIL_PORT
-heroku config:set MAIL_USERNAME=$MAIL_USER
-heroku config:set MAIL_PASSWORD=$MAIL_PASS
-heroku config:set MAIL_ADDRESS=youruser@yourmail.com
-heroku config:set MAIL_NAME="Laravel Apz"
-heroku config:set QUEUE_DRIVER=redis
-heroku config:set RECAPTCHA_PUBLIC_KEY=$RECAPTCHA_PUBLIC_KEY
-heroku config:set RECAPTCHA_PRIVATE_KEY=$RECAPTCHA_PRIVATE_KEY
-heroku config:set REDIS_HOST=
-heroku config:set REDIS_PASSWORD=
-heroku config:set REDIS_PORT=
-heroku config:set SESSION_DRIVER=file
+heroku config:set \
+       APP_DEBUG=false \
+       APP_ENV=production \
+       APP_KEY= \
+       APP_LOG=single \
+       APP_URL=http://$HOST_NAME_HEROKU \
+       CACHE_DRIVER=redis \
+       HOST_NAME=$HOST_NAME_HEROKU \
+       DB_CONNECTION=pgsql \
+       DB_DATABASE= \
+       DB_HOST= \
+       DB_PASSWORD= \
+       DB_USERNAME= \
+       MAIL_DRIVER=smtp \
+       MAIL_HOST=$MAIL_HOST \
+       MAIL_PORT=$MAIL_PORT \
+       MAIL_USERNAME=$MAIL_USER \
+       MAIL_PASSWORD=$MAIL_PASS \
+       MAIL_ADDRESS=youruser@yourmail.com \
+       MAIL_NAME="Laravel Apz" \
+       QUEUE_DRIVER=redis \
+       RECAPTCHA_PUBLIC_KEY=$RECAPTCHA_PUBLIC_KEY \
+       RECAPTCHA_PRIVATE_KEY=$RECAPTCHA_PRIVATE_KEY \
+       REDIS_HOST= \
+       REDIS_PASSWORD= \
+       REDIS_PORT= \
+       SESSION_DRIVER=file
 ```
 
 ##### Push to Heroku and migrate
