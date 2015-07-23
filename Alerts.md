@@ -132,3 +132,5 @@ open http://localhost:8000/articles/create
 git add .
 git commit -m "Add alerts"
 ```
+
+##### Next step: [Welcome Page](https://github.com/jp7internet/laravel-apz/wiki/Welcome-page)

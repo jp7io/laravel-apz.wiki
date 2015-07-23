@@ -216,3 +216,5 @@ No tests executed!
 git add .
 git commit -m "Add tests setup"
 ```
+
+##### Next step: [Functional Tests](https://github.com/jp7internet/laravel-apz/wiki/Functional-Tests)

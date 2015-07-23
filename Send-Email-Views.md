@@ -107,3 +107,5 @@ tail storage/logs/laravel.log
 git add .
 git commit -m "Add mailer views"
 ```
+
+##### Next step: [Jobs Queue](https://github.com/jp7internet/laravel-apz/wiki/Jobs-Queue)

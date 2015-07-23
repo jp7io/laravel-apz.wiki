@@ -179,3 +179,5 @@ open http://localhost:8000/articles
 git add .
 git commit -m "Add ajax CRUD"
 ```
+
+##### Next step: [Send Email](https://github.com/jp7internet/laravel-apz/wiki/Send-Email)

@@ -118,3 +118,5 @@ open https://papertrailapp.com/systems/setup
 ##### Add Papertrail to Forge server
 
 ![Add Papertrail to Forge server](https://raw.githubusercontent.com/wiki/jp7internet/laravel-apz/images/forge-server-papertrail.png)
+
+##### Next step: [Update README](https://github.com/jp7internet/laravel-apz/wiki/Update-README)

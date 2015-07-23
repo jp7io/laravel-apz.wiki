@@ -131,3 +131,5 @@ tail storage/logs/laravel.log
 git add .
 git commit -m "Add recaptcha"
 ```
+
+##### Next step: [Async External Content](https://github.com/jp7internet/laravel-apz/wiki/Asynchronous-External-Content)

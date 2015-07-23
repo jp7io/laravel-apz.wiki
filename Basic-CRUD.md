@@ -175,3 +175,5 @@ curl -X DELETE \
 git add .
 git commit -m "Add articles basic CRUD"
 ```
+
+##### Next step: [Validation](https://github.com/jp7internet/laravel-apz/wiki/Basic-CRUD-Validation)

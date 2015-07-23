@@ -88,3 +88,5 @@ curl -H "Accept: application/json" \
 git add .
 git commit -m "Add articles validations"
 ```
+
+##### Next step: [Views](https://github.com/jp7internet/laravel-apz/wiki/Basic-CRUD-Views)

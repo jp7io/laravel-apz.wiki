@@ -282,3 +282,5 @@ open http://localhost:8000/articles
 git add .
 git commit -m "Add authors associations views"
 ```
+
+##### Next step: [Basic Template](https://github.com/jp7internet/laravel-apz/wiki/Basic-Template)

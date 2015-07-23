@@ -201,3 +201,5 @@ open http://localhost:8000/articles
 git add .
 git commit -m "Add articles views"
 ```
+
+##### Next step: [Association](https://github.com/jp7internet/laravel-apz/wiki/Association)

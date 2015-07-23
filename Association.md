@@ -107,3 +107,5 @@ App\Article::query()->update(['author_id' => App\Author::first()->id]);
 git add .
 git commit -m "Add authors associations"
 ```
+
+##### Next step: [Association Controller](https://github.com/jp7internet/laravel-apz/wiki/Association-Controller)

@@ -175,3 +175,5 @@ heroku open
 heroku addons:create papertrail
 heroku addons:open papertrail
 ```
+
+##### Next step: [Deploy with Forge](https://github.com/jp7internet/laravel-apz/wiki/Deploy-with-Forge)

@@ -214,3 +214,5 @@ OK (10 tests, 10 assertions)
 git add .
 git commit -m "Add acceptance tests with Selenium"
 ```
+
+##### Next step: [Continuous Integration](https://github.com/jp7internet/laravel-apz/wiki/Continuous-Integration)

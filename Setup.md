@@ -15,7 +15,7 @@ cd laravel-apz
 ##### Change .gitignore to ignore any .env except .env.example
 
 ```bash
-nano .gitignore 
+nano .gitignore
 ```
 
 ```bash
@@ -120,3 +120,5 @@ git init
 git add .
 git commit -m "Basic Laravel app files"
 ```
+
+##### Next step: [Basic CRUD](https://github.com/jp7internet/laravel-apz/wiki/Basic-CRUD)

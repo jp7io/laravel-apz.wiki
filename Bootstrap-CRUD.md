@@ -135,3 +135,5 @@ open http://localhost:8000/articles/create
 git add .
 git commit -m "Add Bootstrap to CRUD views"
 ```
+
+##### Next step: [Alerts](https://github.com/jp7internet/laravel-apz/wiki/Alerts)

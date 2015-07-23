@@ -194,3 +194,5 @@ echo "/public/css/" >> .gitignore
 git add .
 git commit -m "Add Bootstrap"
 ```
+
+##### Next step: [Bootstrap CRUD](https://github.com/jp7internet/laravel-apz/wiki/Bootstrap-CRUD)

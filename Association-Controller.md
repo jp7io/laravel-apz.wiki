@@ -235,3 +235,5 @@ curl -H "Accept: application/json" \
 git add .
 git commit -m "Add authors associations controller"
 ```
+
+##### Next step: [Association Views](https://github.com/jp7internet/laravel-apz/wiki/Association-Views)

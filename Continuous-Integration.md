@@ -269,3 +269,5 @@ open https://codeship.com/projects
 ![Codeship Result](https://raw.githubusercontent.com/wiki/jp7internet/laravel-apz/images/codeship-result.png)
 
 Tip: If you changed some configuration and got any problem, try to click on "Reset Dependency Cache"
+
+##### Next step: [Deploy with Heroku](https://github.com/jp7internet/laravel-apz/wiki/Deploy-with-Heroku)

@@ -50,3 +50,5 @@ open http://localhost:8000/
 git add .
 git commit -m "Add welcome page"
 ```
+
+##### Next step: [Ajax CRUD](https://github.com/jp7internet/laravel-apz/wiki/Ajax-CRUD)

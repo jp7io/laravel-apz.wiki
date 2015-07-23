@@ -227,3 +227,5 @@ open http://localhost:8000
 git add .
 git commit -m "Add cached external content"
 ```
+
+##### Next step: [Tests Setup](https://github.com/jp7internet/laravel-apz/wiki/Tests-Setup)

@@ -237,3 +237,5 @@ OK (6 tests, 6 assertions)
 git add .
 git commit -m "Add functional tests"
 ```
+
+##### Next step: [Acceptance Tests](https://github.com/jp7internet/laravel-apz/wiki/Acceptance-Tests)

@@ -202,3 +202,5 @@ tail storage/logs/laravel.log
 git add .
 git commit -m "Add mailer to recommend article"
 ```
+
+##### Next step: [Send Email Views](https://github.com/jp7internet/laravel-apz/wiki/Send-Email-Views)

@@ -98,3 +98,5 @@ echo 'dump.rdb' >> .gitignore
 git add .
 git commit -m "Use queue with Redis to send e-mails"
 ```
+
+##### Next step: [Captcha](https://github.com/jp7internet/laravel-apz/wiki/Captcha)
