@@ -167,6 +167,7 @@ exclude_paths:
  - "storage/*"
  - "tests/_data/*"
  - "tests/_output/*"
+ - "tests/_support/*"
  - "vendor/*"
 ```
 
