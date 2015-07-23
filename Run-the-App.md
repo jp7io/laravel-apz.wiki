@@ -2,7 +2,7 @@
 [![Test Coverage](https://codeclimate.com/github/jp7internet/laravel-apz/badges/coverage.svg)](https://codeclimate.com/github/jp7internet/laravel-apz/coverage)
 [![Codeship Status](https://codeship.com/projects/9de28900-0caa-0133-de6c-36a99efb0264/status?branch=master)](https://codeship.com/projects/91187)
 
-# Getting Started
+# How to Run the App
 
 ## Prerequisites
 
