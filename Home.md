@@ -1,4 +1,6 @@
-# <img src="https://github.com/jp7internet/laravel-apz/wiki/images/apz.png" alt="Apz" width="64"> Laravel Apz
+<img src="https://github.com/jp7internet/laravel-apz/wiki/images/apz.png" alt="Apz" width="64">
+
+# Laravel Apz
 
 #### The guide to build a Laravel app from a to z.
 
