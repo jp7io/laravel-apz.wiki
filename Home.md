@@ -3,8 +3,12 @@
 #### The guide to build a Laravel app from a to z.
 
 * GitHub: https://github.com/jp7internet/laravel-apz
-* Live App: https://laravel-apz.herokuapp.com
 * Screenshots: https://github.com/jp7internet/laravel-apz/wiki/Screenshots
+
+####  Live Demo
+
+* Heroku: https://laravel-apz.herokuapp.com
+* Forge/Digital Ocean: http://laravel-apz.jp7.com.br
 
 #### Step-by-Step Guide
 
