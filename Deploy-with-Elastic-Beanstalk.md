@@ -1,28 +1,147 @@
 ## Deploy with Elastic Beanstalk
 
-##### Requirements
+##### Add AWS SDK
 
 ```bash
-brew install aws-elasticbeanstalk
+composer require aws/aws-sdk-php-laravel
 ```
 
-##### Init
+##### Create MySql database config to allow RDS env variables
 
 ```bash
-eb init laravel-apz --platform php5.5
+nano config/database.php
 ```
 
-##### Download Papertrail config
+```php
+        ...
+        'mysql_eb' => [
+            'driver'    => 'mysql',
+            'host'      => env('RDS_HOSTNAME', 'localhost'),
+            'database'  => env('RDS_DB_NAME', 'ebdb'),
+            'username'  => env('RDS_USERNAME', 'ebroot'),
+            'password'  => env('RDS_PASSWORD', ''),
+            'charset'   => 'utf8',
+            'collation' => 'utf8_unicode_ci',
+            'prefix'    => '',
+            'strict'    => false,
+        ],
+        ...
+```
+
+##### Change queue config to allow SQS env variables
+
+```bash
+nano config/queue.php
+```
+
+```php
+        ...
+        'sqs' => [
+            'driver' => 'sqs',
+            'key'    => env('SQS_PUBLIC_KEY', 'your-public-key'),
+            'secret' => env('SQS_SECRET_KEY', 'your-secret-key'),
+            'queue'  => env('SQS_URL', 'your-queue-url'),
+            'region' => env('SQS_REGION', 'us-east-1'),
+        ],
+        ...
+```
+
+##### Create PushedSqsQueue class to handle SQS
+
+```bash
+mkdir app/Queue
+nano app/Queue/PushedSqsQueue.php
+```
+
+```php
+<?php
+
+namespace App\Queue;
+
+use App;
+use Queue;
+use Request;
+
+class PushedSqsQueue
+{
+
+    public function marshal()
+    {
+        try {
+            $this->createPushedSqsJob()->fire();
+        } catch (Exception $e) {
+            Log::error('[SQS-JOB] Error: ' . $e->getMessage());
+            return response($e->getMessage(), 500);
+        }
+        return response('OK');
+    }
+
+    protected function createPushedSqsJob()
+    {
+        $queue = Queue::connection();
+        $jobData = ['Body' => json_encode(Request::all())];
+        return new PushedSqsJob(App::getFacadeRoot(), $queue->getSqs(), $queue, $jobData);
+    }
+}
+```
+
+##### Override SqsJob to not delete jobs because SQS already do that
+
+```bash
+nano app/Queue/PushedSqsJob.php
+```
+
+```php
+<?php
+
+namespace App\Queue;
+
+use Illuminate\Queue\Jobs\SqsJob;
+
+class PushedSqsJob extends SqsJob
+{
+    public function delete()
+    {
+        $this->deleted = true;
+    }
+}
+```
+
+##### Add route for queue
+
+```bash
+nano app/Http/routes.php
+```
+
+```php
+use App\Queue\PushedSqsQueue;
+...
+Route::post('queue/receive', function () {
+    return (new PushedSqsQueue)->marshal();
+});
+```
+
+##### Temp disable VerifyCsrfToken
+
+```bash
+nano app/Http/Kernel.php
+```
+
+```php
+//\App\Http\Middleware\VerifyCsrfToken::class,
+```
+
+##### Create dir to store Elastic Beanstalk extensions
 
 ```bash
 mkdir .ebextensions
 ```
 
+##### Download Papertrail config and set version, files, hostname, host and port
+
 ```bash
 wget https://gist.githubusercontent.com/leonsodhi/8eb28e06b2c35c136bf8/raw/6e6832c1328e04e4530e51cc6cf2d09b79d0563c/01papertrail.config -O .ebextensions/01-papertrail.config
 ```
-
-##### Set Papertrail version, files, hostname, host and port
 
 ```bash
 nano .ebextensions/01-papertrail.config
@@ -54,7 +173,7 @@ files:
 ...
 ```
 
-##### Basic config
+##### Basic config with static env variables
 
 ```bash
 nano .ebextensions/02-option-settings.config
@@ -68,6 +187,31 @@ option_settings:
   - namespace: aws:elasticbeanstalk:container:php:phpini
     option_name: composer_options
     value: '--no-dev'
+  - namespace: aws:elasticbeanstalk:sqsd
+    option_name: HttpPath
+    value: '/queue/receive'
+  - option_name: APP_DEBUG
+    value: false
+  - option_name: APP_ENV
+    value: production
+  - option_name: APP_LOG
+    value: syslog
+  - option_name: CACHE_DRIVER
+    value: file
+  - option_name: DB_CONNECTION
+    value: mysql_eb
+  - option_name: MAIL_DRIVER
+    value: smtp
+  - option_name: MAIL_ADDRESS
+    value: equipe@jp7.com.br
+  - option_name: MAIL_NAME
+    value: "Laravel Apz"
+  - option_name: QUEUE_DRIVER
+    value: sqs
+  - option_name: REDIS_HOST
+    value: AWS_REDIS_HOST
+  - option_name: SESSION_DRIVER
+    value: file
 ```
 
 ##### Pre build scripts
@@ -106,6 +250,18 @@ container_commands:
     command: "sudo ./node_modules/.bin/gulp --production"
 ```
 
+##### Install Elastic Beanstalk (EB) CLI
+
+```bash
+brew install aws-elasticbeanstalk
+```
+
+##### Init new EB application
+
+```bash
+eb init laravel-apz --platform php5.5
+```
+
 ##### Add Elastic Beanstalk config to Git
 
 ```bash
@@ -113,186 +269,124 @@ git add .
 git commit -m "Add config to deploy with Elastic Beanstalk"
 ```
 
-##### Create instance
+##### Export APP_KEY
 
 ```bash
-eb create laravel-apz-dev \
+export RDS_PASSWORD=MY_RDS_PASSWORD
+source .env
+```
+
+##### Create web instance
+
+```bash
+eb create laravel-apz-web \
    --instance_type t1.micro \
    --single \
    --instance_profile aws-elasticbeanstalk-ec2-role \
    --database \
-   --database.username laravelapz \
-   --database.password DB_PASSWORD \
-   --keyname KEYNAME
+   --database.password $DB_PASSWORD \
+   --keyname KEYNAME \
+   --envvars APP_KEY=$APP_KEY
 ```
 
-##### Set environment variables
+##### Get RDS_HOSTNAME
 
 ```bash
-source .env
+eb ssh laravel-apz-web
 ```
 
 ```bash
-eb setenv \
-APP_DEBUG=false \
-APP_ENV=production \
-APP_KEY=$APP_KEY \
-APP_LOG=syslog \
-APP_URL=http://laravel-apz.domain \
-CACHE_DRIVER=file \
-HOST_NAME=laravel-apz.domain \
-DB_CONNECTION=mysql \
-DB_DATABASE=ebdb \
-DB_HOST=$DB_HOST \
-DB_PASSWORD=$DB_PASSWORD \
-DB_USERNAME=laravelapz \
-MAIL_DRIVER=smtp \
-MAIL_HOST=$MAIL_HOST \
-MAIL_PORT=$MAIL_PORT \
-MAIL_USERNAME=$MAIL_USERNAME \
-MAIL_PASSWORD=$MAIL_PASSWORD \
-MAIL_ADDRESS=equipe@jp7.com.br \
-MAIL_NAME="Laravel Apz" \
-QUEUE_DRIVER=sqs \
-RECAPTCHA_PUBLIC_KEY=$RECAPTCHA_PUBLIC_KEY \
-RECAPTCHA_PRIVATE_KEY=$RECAPTCHA_PRIVATE_KEY \
-REDIS_HOST=AWS_REDIS_HOST \
-SESSION_DRIVER=file
+echo $RDS_HOSTNAME
+exit
 ```
-
-##### Deploy
 
 ```bash
-eb deploy
-```
-
-##### Open
-
-```bash
-eb open
-```
-
-##### Add AWS SDK
-
-```bash
-composer require aws/aws-sdk-php-laravel
-```
-
-##### Change queue config to allow env variables
-
-```bash
-nano config/queue.php
-```
-
-```php
-...
-'sqs' => [
-    'driver' => 'sqs',
-    'key'    => env('SQS_PUBLIC_KEY', 'your-public-key'),
-    'secret' => env('SQS_SECRET_KEY', 'your-secret-key'),
-    'queue'  => env('SQS_URL', 'your-queue-url'),
-    'region' => env('SQS_REGION', 'us-east-1'),
-],
-...
-```
-
-##### Create a route for queue
-
-```bash
-nano app/Http/routes.php
-```
-
-```php
-...
-Route::post('queue/receive', function () {
-    return Queue::marshal();
-});
-```
-
-##### Add queue url config
-
-```bash
-nano .ebextensions/02-option-settings.config
-```
-
-```yml
-option_settings:
-  ...
-  - namespace: aws:elasticbeanstalk:sqsd
-    option_name: HttpPath
-    value: '/queue/receive'
-```
-
-##### Add Simple Queue Service config to Git
-
-```bash
-git add .
-git commit -m "Add config to use Simple Queue Service"
+export RDS_HOSTNAME=MY_RDS_HOSTNAME
 ```
 
 ##### Create worker instance
 
 ```bash
-eb create laravel-apz-worker-dev \
+eb create laravel-apz-worker \
    --instance_type t1.micro \
    --single \
    --tier worker \
    --instance_profile aws-elasticbeanstalk-ec2-worker-role \
-   --keyname KEYNAME
+   --keyname KEYNAME \
+   --envvars APP_KEY=$APP_KEY, \
+             RDS_HOSTNAME=$RDS_HOSTNAME, \
+             RDS_PASSWORD=$RDS_PASSWORD
 ```
 
+##### Get worker security group and add it to web RDS
+
 ```bash
-eb use laravel-apz-worker-dev
+eb config laravel-apz-worker
 ```
 
-##### Add AWS/SQS credentials to .env
+##### Get worker SQS URL
 
 ```bash
-nano .env
+???
+```
+##### Add authorization to SQS user
+
+```bash
+???
+```
+
+##### Create and load environment variables for Elastic Beanstalk
+
+```bash
+cp .env .env.production.eb
+nano .env.production.eb
 ```
 
 ```bash
 ...
-QUEUE_DRIVER=sqs
-...
+APP_URL=http://laravel-apz.domain
+HOST_NAME=laravel-apz.domain
+
 SQS_PUBLIC_KEY=
 SQS_SECRET_KEY=
 SQS_URL=
 SQS_REGION=
 ```
 
-##### Set environment variables
-
 ```bash
-source .env
+source .env.production.eb
 ```
 
+##### Set web environment variables
+
 ```bash
-eb setenv \
-APP_DEBUG=false \
-APP_ENV=production \
-APP_KEY=$APP_KEY \
-APP_LOG=syslog \
-APP_URL=http://laravel-apz.domain \
-CACHE_DRIVER=file \
-HOST_NAME=laravel-apz.domain \
-DB_CONNECTION=mysql \
-DB_DATABASE=ebdb \
-DB_HOST=$DB_HOST \
-DB_PASSWORD=$DB_PASSWORD \
-DB_USERNAME=laravelapz \
-MAIL_DRIVER=smtp \
+eb setenv -e laravel-apz-web \
+APP_URL=$APP_URL \
+HOST_NAME=$HOST_NAME \
 MAIL_HOST=$MAIL_HOST \
 MAIL_PORT=$MAIL_PORT \
 MAIL_USERNAME=$MAIL_USERNAME \
 MAIL_PASSWORD=$MAIL_PASSWORD \
-MAIL_ADDRESS=equipe@jp7.com.br \
-MAIL_NAME="Laravel Apz" \
-QUEUE_DRIVER=sqs \
 RECAPTCHA_PUBLIC_KEY=$RECAPTCHA_PUBLIC_KEY \
 RECAPTCHA_PRIVATE_KEY=$RECAPTCHA_PRIVATE_KEY \
-REDIS_HOST=AWS_REDIS_HOST \
-SESSION_DRIVER=file \
+SQS_PUBLIC_KEY=$SQS_PUBLIC_KEY \
+SQS_SECRET_KEY=$SQS_SECRET_KEY \
+SQS_URL=$SQS_URL \
+SQS_REGION=$SQS_REGION
+```
+
+##### Set worker environment variables
+
+```bash
+eb setenv -e laravel-apz-worker \
+APP_URL=$APP_URL \
+HOST_NAME=$HOST_NAME \
+MAIL_HOST=$MAIL_HOST \
+MAIL_PORT=$MAIL_PORT \
+MAIL_USERNAME=$MAIL_USERNAME \
+MAIL_PASSWORD=$MAIL_PASSWORD \
+RECAPTCHA_PUBLIC_KEY=$RECAPTCHA_PUBLIC_KEY \
+RECAPTCHA_PRIVATE_KEY=$RECAPTCHA_PRIVATE_KEY \
 SQS_PUBLIC_KEY=$SQS_PUBLIC_KEY \
 SQS_SECRET_KEY=$SQS_SECRET_KEY \
 SQS_URL=$SQS_URL \
@@ -302,5 +396,12 @@ SQS_REGION=$SQS_REGION
 ##### Deploy
 
 ```bash
-eb deploy
+eb deploy laravel-apz-web
+eb deploy laravel-apz-worker
+```
+
+##### Open
+
+```bash
+eb open laravel-apz-web
 ```
