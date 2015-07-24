@@ -250,10 +250,10 @@ container_commands:
     command: "sudo ./node_modules/.bin/gulp --production"
 ```
 
-##### Install Elastic Beanstalk (EB) CLI
+##### Install Elastic Beanstalk (EB) CLI and AWS CLI
 
 ```bash
-brew install aws-elasticbeanstalk
+brew install aws-elasticbeanstalk awscli
 ```
 
 ##### Init new EB application
@@ -324,15 +324,27 @@ eb create laravel-apz-worker \
 eb config laravel-apz-worker
 ```
 
+```bash
+SET WORKER SECURITY GROUP TO RDS
+```
+
 ##### Get worker SQS URL
 
 ```bash
-???
+aws elasticbeanstalk describe-environment-resources \
+    --environment-name laravel-apz-worker \
+    --output text \
+    | awk '$2 == "WorkerQueue"' | awk '{print $3}'
 ```
-##### Add authorization to SQS user
+
+##### Add permissions to SQS user in both SQS (queue and dead)
 
 ```bash
-???
+aws sqs add-permission
+    --queue-url $SQS_URL
+    --label my_uniq_label_for_sqs
+    --aws-account-ids=arn:aws:iam::AWS_ACCOUNT_ID:user/USER_ID
+    --actions *
 ```
 
 ##### Create and load environment variables for Elastic Beanstalk
