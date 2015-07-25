@@ -320,13 +320,32 @@ eb create laravel-apz-worker \
    --envvars APP_KEY=$APP_KEY,RDS_HOSTNAME=$RDS_HOSTNAME,RDS_PASSWORD=$RDS_PASSWORD
 ```
 
-##### Get worker SQS_URL and AWS_ACCOUNT_ID
+##### Get worker SQS_URL, SQS_DEAD_LETTER_URL and AWS_ACCOUNT_ID
 
 ```bash
 export SQS_URL=`aws elasticbeanstalk describe-environment-resources \
        --environment-name laravel-apz-worker \
        --output text \
        | awk '$2 == "WorkerQueue"' | awk '{print $3}'`
+```
+
+```bash
+export SQS_NAME=`echo $SQS_URL | awk -F '/' '{print $5}'`
+```
+
+```bash
+export SQS_USER=MY_IAM_SQS_USER
+```
+
+```bash
+export SQS_DEAD_LETTER_URL=`aws elasticbeanstalk describe-environment-resources \
+       --environment-name laravel-apz-worker \
+       --output text \
+       | awk '$2 == "WorkerDeadLetterQueue"' | awk '{print $3}'`
+```
+
+```bash
+export SQS_DEAD_LETTER_NAME=`echo $SQS_DEAD_LETTER_URL | awk -F '/' '{print $5}'`
 ```
 
 ```bash
@@ -360,12 +379,28 @@ aws rds authorize-db-security-group-ingress \
 
 ##### Add permissions to SQS user in both SQS (queue and dead)
 
+```
+export SQS_POLICY_ID=my_uniq_label_for_sqs
+```
+
 ```bash
 aws sqs add-permission \
     --queue-url $SQS_URL \
-    --label my_uniq_label_for_sqs \
-    --aws-account-ids=arn:aws:iam::$AWS_ACCOUNT_ID:user/USER_ID \
+    --label $SQS_POLICY_ID \
+    --aws-account-ids "arn:aws:iam::$AWS_ACCOUNT_ID:user/$SQS_USER" \
     --actions "*"
+```
+
+```bash
+aws sqs set-queue-attributes \
+    --queue-url $SQS_URL \
+    --cli-input-json '{"Attributes": {"Policy": "{\"Version\":\"2012-10-17\",\"Id\":\"arn:aws:sqs:us-east-1:'$AWS_ACCOUNT_ID':'$SQS_NAME'/SQSDefaultPolicy\",\"Statement\":[{\"Sid\":\"'$SQS_POLICY_ID'\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::'$AWS_ACCOUNT_ID':user/'$SQS_USER'\"},\"Action\":\"SQS:*\",\"Resource\":\"arn:aws:sqs:us-east-1:'$AWS_ACCOUNT_ID':'$SQS_NAME'\"}]}"}}'
+```
+
+```bash
+aws sqs set-queue-attributes \
+    --queue-url $SQS_DEAD_LETTER_URL \
+    --cli-input-json '{"Attributes": {"Policy": "{\"Version\":\"2012-10-17\",\"Id\":\"arn:aws:sqs:us-east-1:'$AWS_ACCOUNT_ID':'$SQS_DEAD_LETTER_NAME'/SQSDefaultPolicy\",\"Statement\":[{\"Sid\":\"'$SQS_POLICY_ID'\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::'$AWS_ACCOUNT_ID':user/'$SQS_USER'\"},\"Action\":\"SQS:*\",\"Resource\":\"arn:aws:sqs:us-east-1:'$AWS_ACCOUNT_ID':'$SQS_DEAD_LETTER_NAME'\"}]}"}}'
 ```
 
 ##### Create and load environment variables for Elastic Beanstalk
