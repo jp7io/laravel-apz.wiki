@@ -321,30 +321,52 @@ eb create laravel-apz-worker \
 ##### Get worker security group and add it to web RDS
 
 ```bash
-eb config laravel-apz-worker
+# eb config laravel-apz-worker
+export EB_WORKER_SECURITY_GROUP=`aws elasticbeanstalk describe-configuration-settings \
+       --application-name laravel-apz-jp \
+       --environment-name laravel-apz-worker \
+       --output text \
+       | awk '$3 == "SecurityGroups"' | awk '{print $5}'`
 ```
 
 ```bash
-SET WORKER SECURITY GROUP TO RDS
+export RDS_INSTANCE=`echo $RDS_HOSTNAME | awk -F '.' '{print $1}'`
 ```
 
-##### Get worker SQS URL
+```bash
+export RDS_SECURITY_GROUP=`aws rds describe-db-instances \
+       --db-instance-identifier aa1gznw4qzhb8s8 \
+       --output text \
+       | awk '$1 == "DBSECURITYGROUPS"' | awk '{print $2}'
+```
 
 ```bash
-aws elasticbeanstalk describe-environment-resources \
-    --environment-name laravel-apz-worker \
-    --output text \
-    | awk '$2 == "WorkerQueue"' | awk '{print $3}'
+aws authorize-db-security-group-ingress
+    --db-security-group-name $RDS_SECURITY_GROUP
+    --ec2-security-group-name $EB_WORKER_SECURITY_GROUP
+```
+
+##### Get worker SQS_URL and AWS_ACCOUNT_ID
+
+```bash
+export SQS_URL=`aws elasticbeanstalk describe-environment-resources \
+       --environment-name laravel-apz-worker \
+       --output text \
+       | awk '$2 == "WorkerQueue"' | awk '{print $3}'`
+```
+
+```bash
+export AWS_ACCOUNT_ID=`echo $SQS_URL | awk -F '/' '{print $4}'`
 ```
 
 ##### Add permissions to SQS user in both SQS (queue and dead)
 
 ```bash
-aws sqs add-permission
-    --queue-url $SQS_URL
-    --label my_uniq_label_for_sqs
-    --aws-account-ids=arn:aws:iam::AWS_ACCOUNT_ID:user/USER_ID
-    --actions *
+aws sqs add-permission \
+    --queue-url $SQS_URL \
+    --label my_uniq_label_for_sqs \
+    --aws-account-ids=arn:aws:iam::$AWS_ACCOUNT_ID:user/USER_ID \
+    --actions "*"
 ```
 
 ##### Create and load environment variables for Elastic Beanstalk
