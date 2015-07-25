@@ -294,16 +294,18 @@ eb create laravel-apz-web \
 ##### Get RDS_HOSTNAME
 
 ```bash
-eb ssh laravel-apz-web
+export RDS_INSTANCE=`aws elasticbeanstalk describe-events \
+       --application-name laravel-apz \
+       --environment-name laravel-apz-web \
+       --output text \
+       | grep -m 1 'Created RDS database name' | awk '{print $9}'`
 ```
 
 ```bash
-echo $RDS_HOSTNAME
-exit
-```
-
-```bash
-export RDS_HOSTNAME=MY_RDS_HOSTNAME
+export RDS_HOSTNAME=`aws rds describe-db-instances \
+       --db-instance-identifier $RDS_INSTANCE \
+       --output text \
+       | awk '$1 == "ENDPOINT"' | awk '{print $2}'`
 ```
 
 ##### Create worker instance
@@ -318,6 +320,19 @@ eb create laravel-apz-worker \
    --envvars APP_KEY=$APP_KEY,RDS_HOSTNAME=$RDS_HOSTNAME,RDS_PASSWORD=$RDS_PASSWORD
 ```
 
+##### Get worker SQS_URL and AWS_ACCOUNT_ID
+
+```bash
+export SQS_URL=`aws elasticbeanstalk describe-environment-resources \
+       --environment-name laravel-apz-worker \
+       --output text \
+       | awk '$2 == "WorkerQueue"' | awk '{print $3}'`
+```
+
+```bash
+export AWS_ACCOUNT_ID=`echo $SQS_URL | awk -F '/' '{print $4}'`
+```
+
 ##### Get worker security group and add it to web RDS
 
 ```bash
@@ -327,10 +342,6 @@ export EB_WORKER_SECURITY_GROUP=`aws elasticbeanstalk describe-configuration-set
        --environment-name laravel-apz-worker \
        --output text \
        | awk '$3 == "SecurityGroups"' | awk '{print $5}'`
-```
-
-```bash
-export RDS_INSTANCE=`echo $RDS_HOSTNAME | awk -F '.' '{print $1}'`
 ```
 
 ```bash
@@ -345,19 +356,6 @@ aws rds authorize-db-security-group-ingress \
     --db-security-group-name $RDS_SECURITY_GROUP \
     --ec2-security-group-owner-id $AWS_ACCOUNT_ID \
     --ec2-security-group-name $EB_WORKER_SECURITY_GROUP
-```
-
-##### Get worker SQS_URL and AWS_ACCOUNT_ID
-
-```bash
-export SQS_URL=`aws elasticbeanstalk describe-environment-resources \
-       --environment-name laravel-apz-worker \
-       --output text \
-       | awk '$2 == "WorkerQueue"' | awk '{print $3}'`
-```
-
-```bash
-export AWS_ACCOUNT_ID=`echo $SQS_URL | awk -F '/' '{print $4}'`
 ```
 
 ##### Add permissions to SQS user in both SQS (queue and dead)
