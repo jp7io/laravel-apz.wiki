@@ -280,11 +280,13 @@ source .env
 
 ```bash
 eb create laravel-apz-web \
+   --cname laravel-apz \
    --instance_type t1.micro \
    --single \
    --instance_profile aws-elasticbeanstalk-ec2-role \
    --database \
-   --database.password $DB_PASSWORD \
+   --database.username ebroot \
+   --database.password $RDS_PASSWORD \
    --keyname KEYNAME \
    --envvars APP_KEY=$APP_KEY
 ```
@@ -313,9 +315,7 @@ eb create laravel-apz-worker \
    --tier worker \
    --instance_profile aws-elasticbeanstalk-ec2-worker-role \
    --keyname KEYNAME \
-   --envvars APP_KEY=$APP_KEY, \
-             RDS_HOSTNAME=$RDS_HOSTNAME, \
-             RDS_PASSWORD=$RDS_PASSWORD
+   --envvars APP_KEY=$APP_KEY,RDS_HOSTNAME=$RDS_HOSTNAME,RDS_PASSWORD=$RDS_PASSWORD
 ```
 
 ##### Get worker security group and add it to web RDS
@@ -335,14 +335,15 @@ export RDS_INSTANCE=`echo $RDS_HOSTNAME | awk -F '.' '{print $1}'`
 
 ```bash
 export RDS_SECURITY_GROUP=`aws rds describe-db-instances \
-       --db-instance-identifier aa1gznw4qzhb8s8 \
+       --db-instance-identifier $RDS_INSTANCE \
        --output text \
-       | awk '$1 == "DBSECURITYGROUPS"' | awk '{print $2}'
+       | awk '$1 == "DBSECURITYGROUPS"' | awk '{print $2}'`
 ```
 
 ```bash
-aws authorize-db-security-group-ingress
-    --db-security-group-name $RDS_SECURITY_GROUP
+aws rds authorize-db-security-group-ingress \
+    --db-security-group-name $RDS_SECURITY_GROUP \
+    --ec2-security-group-owner-id $AWS_ACCOUNT_ID \
     --ec2-security-group-name $EB_WORKER_SECURITY_GROUP
 ```
 
