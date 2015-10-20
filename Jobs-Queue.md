@@ -53,6 +53,7 @@ nano config/queue.php
 
 ```bash
 php artisan queue:table
+php artisan queue:failed-table
 php artisan migrate
 ```
 
