@@ -81,7 +81,7 @@ nano resources/assets/sass/app.scss
 @import "bower_components/bootstrap-sass/assets/stylesheets/_bootstrap.scss";
 ```
 
-##### Add Bootstrap js
+##### Add node package that gets the main bower files 
 
 ```bash
 npm install main-bower-files --save
