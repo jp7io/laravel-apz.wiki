@@ -10,7 +10,7 @@
 * Heroku: https://laravel-apz.herokuapp.com
 * Forge/Digital Ocean: http://laravel-apz.jp7.com.br
 
-#### Step-by-Step Guide
+#### Step-by-Step Tutorial
 
 1. [Setup](https://github.com/jp7internet/laravel-apz/wiki/Setup)
 1. [Basic CRUD](https://github.com/jp7internet/laravel-apz/wiki/Basic-CRUD)
