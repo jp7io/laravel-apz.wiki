@@ -16,7 +16,7 @@ nano package.json
 {
   "private": true,
   "dependencies": {
-    "bower": "~1.4.1",
+    "bower": "~1.7.7",
     "gulp": "^3.8.8",
     ...
   },
