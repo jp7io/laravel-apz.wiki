@@ -79,7 +79,7 @@ heroku buildpacks:add --index 1 https://github.com/heroku/heroku-buildpack-nodej
 ##### Get host name
 
 ```bash
-export HOST_NAME_HEROKU=`heroku info -s | grep domain_name | cut -d= -f2`
+export HOST_NAME_HEROKU=`heroku domains | grep herokuapp.com`
 ```
 
 ##### Add host name to Recaptcha domains
