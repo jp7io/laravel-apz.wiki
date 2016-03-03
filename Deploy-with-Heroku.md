@@ -134,7 +134,8 @@ heroku config:set \
        REDIS_HOST= \
        REDIS_PASSWORD= \
        REDIS_PORT= \
-       SESSION_DRIVER=file
+       SESSION_DRIVER=file \
+       WEATHER_APPID=$WEATHER_APPID
 ```
 
 ##### Push to Heroku and migrate
