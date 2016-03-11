@@ -6,23 +6,6 @@
 php artisan make:controller AuthorsController
 ```
 
-##### Add authors model bind
-
-```bash
-nano app/Providers/RouteServiceProvider.php
-```
-
-```php
-...
-    public function boot(Router $router)
-    {
-        parent::boot($router);
-        $router->model('articles', 'App\Article');
-        $router->model('authors', 'App\Author');
-    }
-...
-```
-
 ##### Add basic RESTfull methods for authors controller
 
 ```bash

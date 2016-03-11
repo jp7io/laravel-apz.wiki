@@ -35,6 +35,8 @@ APP_ENV=local
 APP_DEBUG=true
 APP_KEY=SomeRandomString
 
+DB_CONNECTION=sqlite
+
 CACHE_DRIVER=redis
 SESSION_DRIVER=file
 QUEUE_DRIVER=redis
@@ -68,7 +70,7 @@ gulp
 ##### Create and migrate database
 
 ```bash
-touch storage/database.sqlite
+touch database/database.sqlite
 php artisan migrate
 ```
 

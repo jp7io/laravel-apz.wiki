@@ -142,7 +142,7 @@ nano resources/views/articles/create.blade.php
 ```
 
 ```php
-{!! Form::open(['route' => 'articles.store']) !!}
+{!! Form::open(['route' => 'articles.store', 'id' => 'articles-form']) !!}
     @include ('articles.form', ['submitButtonText' => 'Add Article'])
 {!! Form::close() !!}
 ```
@@ -154,7 +154,7 @@ nano resources/views/articles/edit.blade.php
 ```
 
 ```php
-{!! Form::model($article, ['method' => 'PATCH', 'route' => ['articles.update', $article->id]]) !!}
+{!! Form::model($article, ['method' => 'PATCH', 'route' => ['articles.update', $article->id], 'id' => 'articles-form']) !!}
     @include ('articles.form', ['submitButtonText' => 'Edit Article'])
 {!! Form::close() !!}
 ```

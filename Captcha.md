@@ -31,21 +31,6 @@ nano config/app.php
 php artisan vendor:publish
 ```
 
-##### Change recaptcha config to use .env variables and make sure api version is set to 2
-
-```bash
-nano config/recaptcha.php
-```
-
-```php
-...
-'public_key'    => env('RECAPTCHA_PUBLIC_KEY'),
-'private_key'    => env('RECAPTCHA_PRIVATE_KEY'),
-...
-'version'       => 2,
-...
-```
-
 ##### Add recaptcha validation on recommend article
 
 ```bash
