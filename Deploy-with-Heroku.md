@@ -56,7 +56,7 @@ heroku buildpacks:add --index 1 https://github.com/heroku/heroku-buildpack-nodej
 ##### Get host name
 
 ```bash
-export HOST_NAME_HEROKU=`heroku info -s | grep domain_name | cut -d= -f2`
+export HOST_NAME_HEROKU=`heroku domains | grep herokuapp.com`
 ```
 
 ##### Add host name to Recaptcha domains
@@ -116,6 +116,7 @@ heroku config:set \
        REDIS_PASSWORD= \
        REDIS_PORT= \
        SESSION_DRIVER=$SESSION_DRIVER
+       WEATHER_APPID=$WEATHER_APPID
 ```
 
 ##### Push to Heroku and migrate
