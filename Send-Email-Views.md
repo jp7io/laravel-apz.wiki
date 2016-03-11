@@ -39,7 +39,7 @@ nano resources/views/recommendations/create.blade.php
 ```
 
 ```php
-@extends($template)
+@extends($layout)
 
 @section('content')
     @include('shared.alert')

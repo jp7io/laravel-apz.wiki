@@ -7,7 +7,7 @@ nano resources/views/welcome.blade.php
 ```
 
 ```php
-@extends($template)
+@extends($layout)
 
 @section('content')
     <div class="jumbotron">

@@ -51,7 +51,7 @@ nano resources/views/articles/index.blade.php
 ```
 
 ```php
-@extends($template)
+@extends($layout)
 
 @section('content')
     <h1>Articles</h1>
@@ -87,7 +87,7 @@ nano resources/views/authors/index.blade.php
 ```
 
 ```php
-@extends($template)
+@extends($layout)
 
 @section('content')
     <h1>Authors</h1>

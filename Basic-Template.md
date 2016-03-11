@@ -11,7 +11,7 @@ nano app/Providers/AppServiceProvider.php
     public function boot()
     {
         view()->composer('*', function ($view) {
-            $template = 'layouts.html';
+            $layout = 'layouts.html';
             $view->with(compact('template'));
         });
     }
@@ -40,7 +40,7 @@ nano resources/views/layouts/html.blade.php
 ##### Add the follow block to all views
 
 ```php
-@extends($template)
+@extends($layout)
 
 @section('content')
     ...
