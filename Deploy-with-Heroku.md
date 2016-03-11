@@ -22,29 +22,6 @@ nano composer.json
 composer update
 ```
 
-##### Add options to configure Redis through env
-
-```bash
-nano config/database.php
-```
-
-```php
-    ...
-    'redis' => [
-
-        'cluster' => false,
-
-        'default' => [
-            'host'      => env('REDIS_HOST', '127.0.0.1'),
-            'port'      => env('REDIS_PORT', '6379'),
-            'password'  => env('REDIS_PASSWORD', ''),
-            'database'  => 0,
-        ],
-
-    ],
-    ...
-```
-
 ##### Add procfile
 
 ```bash
@@ -108,33 +85,37 @@ heroku config:get REDIS_URL
 ##### Set ENV variables to Heroku
 
 ```bash
+source .env
+```
+
+```bash
 heroku config:set \
        APP_DEBUG=false \
        APP_ENV=production \
-       APP_KEY= \
+       APP_KEY=$APP_KEY \
        APP_LOG=single \
        APP_URL=http://$HOST_NAME_HEROKU \
-       CACHE_DRIVER=redis \
+       CACHE_DRIVER=$CACHE_DRIVER \
        HOST_NAME=$HOST_NAME_HEROKU \
        DB_CONNECTION=pgsql \
        DB_DATABASE= \
        DB_HOST= \
        DB_PASSWORD= \
        DB_USERNAME= \
-       MAIL_DRIVER=smtp \
+       MAIL_DRIVER=$MAIL_DRIVER \
        MAIL_HOST=$MAIL_HOST \
        MAIL_PORT=$MAIL_PORT \
        MAIL_USERNAME=$MAIL_USER \
        MAIL_PASSWORD=$MAIL_PASS \
-       MAIL_ADDRESS=youruser@yourmail.com \
-       MAIL_NAME="Laravel Apz" \
-       QUEUE_DRIVER=redis \
+       MAIL_ADDRESS=$MAIL_ADDRESS \
+       MAIL_NAME="$MAIL_NAME" \
+       QUEUE_DRIVER=$QUEUE_DRIVER \
        RECAPTCHA_PUBLIC_KEY=$RECAPTCHA_PUBLIC_KEY \
        RECAPTCHA_PRIVATE_KEY=$RECAPTCHA_PRIVATE_KEY \
        REDIS_HOST= \
        REDIS_PASSWORD= \
        REDIS_PORT= \
-       SESSION_DRIVER=file
+       SESSION_DRIVER=$SESSION_DRIVER
 ```
 
 ##### Push to Heroku and migrate

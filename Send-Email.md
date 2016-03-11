@@ -129,7 +129,7 @@ nano app/Http/Requests/RecommendationRequest.php
 ##### Create recommendation controller
 
 ```bash
-php artisan make:controller RecommendationsController --plain
+php artisan make:controller RecommendationsController
 ```
 
 ##### Add method to "store" recommendation

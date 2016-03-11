@@ -141,7 +141,7 @@ nano resources/views/authors/create.blade.php
 ```
 
 ```php
-{!! Form::open(['route' => 'authors.store']) !!}
+{!! Form::open(['route' => 'authors.store', 'id' => 'authors-form']) !!}
     @include ('authors.form', ['submitButtonText' => 'Add Author'])
 {!! Form::close() !!}
 ```
@@ -153,7 +153,7 @@ nano resources/views/authors/edit.blade.php
 ```
 
 ```php
-{!! Form::model($author, ['method' => 'PATCH', 'route' => ['authors.update', $author->id]]) !!}
+{!! Form::model($author, ['method' => 'PATCH', 'route' => ['authors.update', $author->id], 'id' => 'authors-form']) !!}
     @include ('authors.form', ['submitButtonText' => 'Edit Author'])
 {!! Form::close() !!}
 ```

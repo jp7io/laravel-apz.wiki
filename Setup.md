@@ -26,23 +26,25 @@ nano .gitignore
 ##### Change default database to sqlite
 
 ```bash
-nano config/database.php
+nano .env
 ```
 
-```php
-'default' => env('DB_CONNECTION', 'sqlite'),
+```bash
+...
+DB_CONNECTION=sqlite
+...
 ```
 
 ##### Create database
 
 ```bash
-touch storage/database.sqlite
+touch database/database.sqlite
 ```
 
 ##### Add database to .gitignore
 
 ```bash
-echo '/storage/*.sqlite' >> .gitignore
+echo '/database/*.sqlite' >> .gitignore
 ```
 
 ##### Require PHP 5.5.x and HTML/Forms helpers via composer
@@ -85,20 +87,6 @@ nano app/Http/Middleware/VerifyCsrfToken.php
         }
         return parent::tokensMatch($request);
     }
-```
-
-##### Add options to configure log and url through env
-
-```bash
-nano config/app.php
-```
-
-```php
-    ...
-    'url' => env('APP_URL', 'http://localhost'),
-    ...
-    'log' => env('APP_LOG', 'single'),
-    ...
 ```
 
 ##### Start Laravel server

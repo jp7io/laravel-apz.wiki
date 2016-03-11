@@ -61,22 +61,6 @@ App\Article::create(['title' => 'Article Title', 'content' => 'Article Content']
 php artisan make:controller ArticlesController
 ```
 
-##### Add articles model bind
-
-```bash
-nano app/Providers/RouteServiceProvider.php
-```
-
-```php
-...
-    public function boot(Router $router)
-    {
-         parent::boot($router);
-         $router->model('articles', 'App\Article');
-    }
-...
-```
-
 ##### Add basic RESTfull methods for articles controller
 
 ```bash
@@ -132,6 +116,8 @@ nano app/Http/routes.php
 ```
 
 ```php
+Route::singularResourceParameters();
+...
 Route::resource('articles', 'ArticlesController');
 ```
 
@@ -160,6 +146,21 @@ curl -H "Accept: application/json" \
 curl -H "Accept: application/json" http://localhost:8000/articles
 ```
 
+##### Show specific article
+
+```bash
+curl -H "Accept: application/json" http://localhost:8000/articles/1
+```
+
+##### Update an article
+
+```bash
+curl -X PATCH \
+     -H "Accept: application/json" \
+     --data "title=Edited Article Title" \
+     http://localhost:8000/articles/1
+```
+
 ##### Remove article using cURL
 
 ```bash
@@ -167,7 +168,6 @@ curl -X DELETE \
      -H "Accept: application/json" \
      http://localhost:8000/articles/1
 ```
-
 
 ##### Add basic CRUD to Git
 

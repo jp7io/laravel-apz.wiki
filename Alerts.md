@@ -5,6 +5,7 @@
 ```bash
 nano app/Http/Controllers/ArticlesController.php
 ```
+
 ```php
 ...
         public function store(ArticleRequest $request)
@@ -36,6 +37,7 @@ nano app/Http/Controllers/ArticlesController.php
 ```bash
 nano app/Http/Controllers/AuthorsController.php
 ```
+
 ```php
 ...
         public function store(AuthorRequest $request)

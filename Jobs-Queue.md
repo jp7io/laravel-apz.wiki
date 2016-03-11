@@ -35,20 +35,6 @@ nano .env
 QUEUE_DRIVER=redis
 ```
 
-##### Change default database for failed jobs to sqlite
-
-```bash
-nano config/queue.php
-```
-
-```php
-...
-'failed' => [
-        'database' => 'sqlite', 'table' => 'failed_jobs',
-    ],
-...
-```
-
 ##### Create failed jobs table
 
 ```bash
