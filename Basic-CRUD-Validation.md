@@ -39,7 +39,6 @@ nano app/Http/Controllers/ArticlesController.php
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ArticleRequest;
-use App\Http\Controllers\Controller;
 use App\Article;
 
 class ArticlesController extends Controller
