@@ -220,6 +220,7 @@ phpenv local 7.0
 composer install --no-interaction
 
 ## Install app node packages, bower and gulp
+nvm install 4.0
 npm install
 
 ## Install app bower packages
