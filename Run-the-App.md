@@ -104,7 +104,7 @@ open http://localhost:8000
 
 ```bash
 brew install selenium-server-standalone
-brew install php55-xdebug
+brew install php70-xdebug
 ```
 
 ##### Set environment variables for testing
@@ -124,7 +124,7 @@ SQLITE_FILE=testing.sqlite
 ##### Create and migrate database
 
 ```bash
-touch storage/testing.sqlite
+touch database/testing.sqlite
 php artisan migrate --env=testing
 ```
 
