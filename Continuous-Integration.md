@@ -15,7 +15,7 @@ echo "remote_host=localhost" >> /usr/local/etc/php/5.5/conf.d/ext-xdebug.ini
 echo "remote_port=8000" >> /usr/local/etc/php/5.5/conf.d/ext-xdebug.ini
 ```
 
-##### Require the Codeception c3 package with its commands using composer (Coverage with Selenium)
+##### Require the Codeception c3 package (Coverage with Selenium)
 
 ```bash
 nano composer.json
@@ -27,16 +27,6 @@ nano composer.json
     ...
     "codeception/c3": "2.*"
 },
-"scripts": {
-    "post-install-cmd": [
-        ...
-        "Codeception\\c3\\Installer::copyC3ToRoot"
-    ],
-    "post-update-cmd": [
-        ...
-        "Codeception\\c3\\Installer::copyC3ToRoot"
-    ]
-}
 ...
 ```
 
