@@ -13,7 +13,6 @@ namespace App\Http\Controllers;
 
 use Request;
 use App\Http\Requests\ArticleRequest;
-use App\Http\Controllers\Controller;
 use App\Article;
 
 class ArticlesController extends Controller
