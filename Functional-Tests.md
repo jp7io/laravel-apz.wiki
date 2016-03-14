@@ -150,7 +150,6 @@ nano tests/functional/AuthorControllerCest.php
 
 ```php
 <?php
-use Carbon\Carbon;
 
 class AuthorControllerCest
 {
