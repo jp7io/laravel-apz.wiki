@@ -13,7 +13,6 @@ namespace App\Http\Controllers;
 
 use Request;
 use App\Http\Requests\AuthorRequest;
-use App\Http\Controllers\Controller;
 use App\Author;
 
 class AuthorsController extends Controller
