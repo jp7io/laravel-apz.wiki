@@ -1,9 +1,10 @@
 # Setup
 
-##### Create new Laravel project using composer
+##### Create new Laravel project using the installer
 
 ```bash
-composer create-project laravel/laravel laravel-apz --prefer-dist
+composer global require "laravel/installer"
+laravel new laravel-apz
 ```
 
 ##### Enter in the app directory
