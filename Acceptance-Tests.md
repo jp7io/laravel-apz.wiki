@@ -1,6 +1,6 @@
 ## Acceptance Tests
 
-##### Add Laravel5 module and WebDriver configurations
+##### Add WebDriver configurations
 
 ```bash
 nano tests/acceptance.suite.yml
@@ -10,13 +10,26 @@ nano tests/acceptance.suite.yml
 class_name: AcceptanceTester
 modules:
     enabled:
-        - Laravel5:
-            cleanup: false
-            environment_file: .env.testing
         - WebDriver:
             url: http://localhost:8000
             browser: 'firefox'
         - \Helper\Acceptance
+```
+
+##### Load Laravel5 modules for acceptance tests
+
+```bash
+nano tests/acceptance/_bootstrap.php
+```
+
+```php
+<?php
+// Here you can initialize variables that will be available to your tests
+
+require 'bootstrap/autoload.php';
+$app = require 'bootstrap/app.php';
+$app->loadEnvironmentFrom('.env.testing');
+$app->instance('request', new \Illuminate\Http\Request);
 ```
 
 ##### Install Selenium server with brew
