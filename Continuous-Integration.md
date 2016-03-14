@@ -3,16 +3,16 @@
 ##### Install xdebug for code coverage
 
 ```bash
-brew install php55-xdebug
+brew install php70-xdebug
 ```
 
 ##### Configure xdebug
 
 ```bash
-echo "remote_enable=on" >> /usr/local/etc/php/5.5/conf.d/ext-xdebug.ini
-echo "remote_handler=dbgp" >> /usr/local/etc/php/5.5/conf.d/ext-xdebug.ini
-echo "remote_host=localhost" >> /usr/local/etc/php/5.5/conf.d/ext-xdebug.ini
-echo "remote_port=8000" >> /usr/local/etc/php/5.5/conf.d/ext-xdebug.ini
+echo "remote_enable=on" >> /usr/local/etc/php/7.0/conf.d/ext-xdebug.ini
+echo "remote_handler=dbgp" >> /usr/local/etc/php/7.0/conf.d/ext-xdebug.ini
+echo "remote_host=localhost" >> /usr/local/etc/php/7.0/conf.d/ext-xdebug.ini
+echo "remote_port=8000" >> /usr/local/etc/php/7.0/conf.d/ext-xdebug.ini
 ```
 
 ##### Require the Codeception c3 package (Coverage with Selenium)
@@ -210,13 +210,14 @@ Do not forget to replace YOUR_APP_KEY.
 export APP_ENV=testing
 export APP_DEBUG=true
 export APP_KEY=YOUR_APP_KEY
+export DB_CONNECTION=sqlite
 export SQLITE_FILE=testing.sqlite
 
-## Set php version through phpenv. 5.3, 5.4 and 5.5 available
-phpenv local 5.5
+## Set php version through phpenv. 5.5, 5.6 and 7.0 available
+phpenv local 7.0
 
 ## Install dependencies through composer
-composer install --prefer-source --no-interaction
+composer install --no-interaction
 
 ## Install app node packages, bower and gulp
 npm install
