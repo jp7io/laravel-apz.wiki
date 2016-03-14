@@ -33,12 +33,6 @@ APP_ENV=testing
 SQLITE_FILE=testing.sqlite
 ```
 
-##### Set git to ignore .env.testing
-
-```bash
-echo ".env.testing" >> .gitignore
-```
-
 ##### Change database with environment
 
 ```bash
@@ -49,7 +43,7 @@ nano config/database.php
 ...
 'sqlite' => [
             'driver'   => 'sqlite',
-            'database' => storage_path(env('SQLITE_FILE', 'database.sqlite')),
+            'database' => database_path(env('SQLITE_FILE', 'database.sqlite')),
             'prefix'   => '',
 ],
 ...
@@ -58,7 +52,7 @@ nano config/database.php
 ##### Create database
 
 ```bash
-touch storage/testing.sqlite
+touch database/testing.sqlite
 ```
 
 ##### Migrate test database
