@@ -238,7 +238,7 @@ bower install --config.interactive=false
 gulp --production
 
 ## Database
-touch storage/testing.sqlite
+touch database/testing.sqlite
 php artisan migrate --env=testing
 ```
 
