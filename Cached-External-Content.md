@@ -99,7 +99,7 @@ nano resources/views/shared/nav.blade.php
 </li>
 ```
 
-##### Comment load weather by ajax
+##### Comment out load weather by ajax
 
 ```bash
 nano resources/assets/js/loadRemoteContent.js
@@ -107,9 +107,9 @@ nano resources/assets/js/loadRemoteContent.js
 
 ```js
 ...
-$(function() {
-    //loadWeather();
-});
+//$(function() {
+//    loadWeather();
+//});
 ```
 
 ```bash
@@ -200,7 +200,7 @@ php artisan serve
 open http://localhost:8000
 ```
 
-##### Set redis as default cache driver on envioriment variables
+##### Set redis as default cache driver on envioriment variables and set WEATHER_APPID
 
 ```bash
 nano .env
@@ -208,6 +208,8 @@ nano .env
 
 ```bash
 CACHE_DRIVER=redis
+...
+WEATHER_APPID=YOUR_WEATHER_APPID
 ```
 
 ##### Run redis server
