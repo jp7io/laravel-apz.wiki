@@ -56,19 +56,7 @@ nano config/mail.php
     ...
 ```
 
-##### Add option to configure mail pretend through env
-
-```bash
-nano config/mail.php
-```
-
-```php
-    ...
-    'pretend' => env('MAIL_PRETEND', false),
-    ...
-```
-
-##### Add environment variables (you can set to pretend send e-mails due test reasons)
+##### Add environment variables
 
 ```bash
 nano .env
@@ -84,7 +72,6 @@ MAIL_PASSWORD=yourpassword
 MAIL_ENCRYPTION=null
 MAIL_ADDRESS=youruser@yourmail.com
 MAIL_NAME="Laravel Apz"
-MAIL_PRETEND=true
 ```
 
 ##### Send recommendation using console
