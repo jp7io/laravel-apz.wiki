@@ -22,8 +22,12 @@ class WeatherApi
         return Cache::get('Weather.reads') ?: $this->update();
     }
 
-    public function update($urlApi = 'http://api.openweathermap.org/data/2.5/weather?q=Sao_Paulo,br&units=metric')
+    public function update($urlApi = null)
     {
+        if (is_null($urlApi)) {
+            $urlApi = 'http://api.openweathermap.org/data/2.5/weather?q=Sao_Paulo,br&units=metric&APPID=' . getenv('WEATHER_APPID');
+        }
+
         $json = file_get_contents($urlApi);
         $response = json_decode($json);
         $data = $response->main;
@@ -89,7 +93,10 @@ nano resources/views/shared/nav.blade.php
 ```
 
 ```php
-<li class="navbar-text">Sao Paulo: {{ $weather->temp }} Celsius. Last update {{ $weather->updated_at }}</li>
+<li class="navbar-text">
+    Sao Paulo: {{ $weather->temp }} Celsius.
+    Last update {{ $weather->updated_at }}
+</li>
 ```
 
 ##### Comment load weather by ajax
