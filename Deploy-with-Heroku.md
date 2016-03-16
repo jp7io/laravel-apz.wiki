@@ -115,7 +115,7 @@ heroku config:set \
        REDIS_HOST= \
        REDIS_PASSWORD= \
        REDIS_PORT= \
-       SESSION_DRIVER=$SESSION_DRIVER
+       SESSION_DRIVER=$SESSION_DRIVER \
        WEATHER_APPID=$WEATHER_APPID
 ```
 
