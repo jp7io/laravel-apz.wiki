@@ -4,6 +4,8 @@
 
 * GitHub: https://github.com/jp7internet/laravel-apz
 * Screenshots: https://github.com/jp7internet/laravel-apz/wiki/Screenshots
+* Screencast: 
+https://www.youtube.com/watch?v=AKFoJ2YDPmI&list=PLFEMeqXSeh3xpnSCvL66t87_LcTNYOoFL (portuguese only)
 
 ####  Live Demo
 
