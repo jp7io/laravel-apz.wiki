@@ -67,7 +67,7 @@ class AppServiceProvider extends ServiceProvider
         view()->composer('*', function ($view) {
             $remote = Request::ajax() ? true : null;
             $layout = $remote ? 'layouts.ajax' : 'layouts.html';
-            $view->with(compact('remote', 'template'));
+            $view->with(compact('remote', 'layout'));
         });
     }
     ...

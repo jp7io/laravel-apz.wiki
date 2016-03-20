@@ -12,7 +12,7 @@ nano app/Providers/AppServiceProvider.php
     {
         view()->composer('*', function ($view) {
             $layout = 'layouts.html';
-            $view->with(compact('template'));
+            $view->with(compact('layout'));
         });
     }
     ...
