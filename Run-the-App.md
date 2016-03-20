@@ -53,6 +53,8 @@ MAIL_NAME="Laravel Apz"
 
 RECAPTCHA_PUBLIC_KEY=YourCaptchaPublicKey
 RECAPTCHA_PRIVATE_KEY=YourCaptchaPrivateKey
+
+WEATHER_APPID=YOUR_WEATHER_APPID
 ```
 
 ##### Generate app key
