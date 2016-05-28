@@ -93,7 +93,7 @@ heroku config:set \
        APP_DEBUG=false \
        APP_ENV=production \
        APP_KEY=$APP_KEY \
-       APP_LOG=single \
+       APP_LOG=errorlog \
        APP_URL=http://$HOST_NAME_HEROKU \
        CACHE_DRIVER=$CACHE_DRIVER \
        HOST_NAME=$HOST_NAME_HEROKU \
