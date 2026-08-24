@@ -1,89 +1,94 @@
 ## Jobs Queue
 
-##### Change mailer send to queue usage
+Sending mail during a request makes the user wait on an SMTP conversation. Queue it instead and
+the request returns immediately.
 
-```bash
-nano app/Mailers/ArticleMailer.php
-```
+##### It is already queued
+
+`ArticleRecommendation implements ShouldQueue`, and the controller calls `queue()`:
 
 ```php
-...
-Mail::queue('emails.article', ['article' => $article], function ($message) use ($email) {
-...
+Mail::to($request->string('email')->value())->queue(new ArticleRecommendation($article));
 ```
 
-##### Install Redis server
+That is the whole change. Laravel 5.2 needed a `Job` class in `app/Jobs`, `DispatchesJobs` on
+the controller, and `Mail::queue()` with a closure. None of that exists now.
 
-```bash
-brew install redis
-```
-
-##### Add Redis to Laravel
-
-```bash
-composer require predis/predis
-```
-
-##### Set Redis as queue driver
+##### Pick a driver
 
 ```bash
 nano .env
 ```
 
-```bash
-...
-QUEUE_DRIVER=redis
+```
+QUEUE_CONNECTION=database
 ```
 
-##### Create failed jobs table
+The `jobs` and `failed_jobs` tables ship in the default migrations, so `database` needs no
+setup at all. Redis is one line away if you want it:
 
-```bash
-php artisan queue:table
-php artisan queue:failed-table
-php artisan migrate
+```
+QUEUE_CONNECTION=redis
+REDIS_CLIENT=predis
 ```
 
-##### Run the server
+`REDIS_CLIENT` matters. Laravel defaults it to `phpredis`, which is a C extension; `predis` is
+the pure-PHP client this project depends on. Leaving the default while only predis is installed
+fails with `Class "Redis" not found`.
+
+##### Run a worker
 
 ```bash
-php artisan serve
+php artisan queue:work
 ```
 
-##### Run the Redis server
+##### Watch it
+
+Submit a recommendation, and the worker prints the job:
+
+```
+2026-08-24 21:37:01 App\Mail\ArticleRecommendation ......... RUNNING
+2026-08-24 21:37:01 App\Mail\ArticleRecommendation .... 50.54ms DONE
+```
+
+##### A worker holds the code it booted with
+
+`queue:work` loads the application once and reuses it, so a deployment has to restart the
+workers or they keep running the old code:
 
 ```bash
-redis-server
+php artisan queue:restart
 ```
 
-##### Run queue listen
+`queue:listen` reboots per job and needs no restart, at the cost of being much slower. Use
+`queue:work` and remember the restart.
+
+##### The scheduler
+
+The other background runner. Scheduled commands are declared in `routes/console.php` in
+Laravel 11 and later, not in a console kernel:
 
 ```bash
-php artisan queue:listen
+nano routes/console.php
 ```
 
-##### Before running verify if you have this article
+```php
+<?php
+
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('weather:update')->hourly();
+```
+
+The command it runs arrives in
+[Cached External Content](https://github.com/jp7io/laravel-apz/wiki/Cached-External-Content).
 
 ```bash
-open http://localhost:8000/articles/1/recommendations/create
+php artisan schedule:list
+php artisan schedule:work
 ```
 
-##### Check your e-mail or if you configure to pretend send mail you can check the log
+In production it is one cron entry calling `schedule:run` every minute, or a container running
+`schedule:work`. See [Deploy with Docker](https://github.com/jp7io/laravel-apz/wiki/Deploy-with-Docker).
 
-```bash
-tail storage/logs/laravel.log
-```
-
-##### Add dump.rdb to .gitignore
-
-```bash
-echo 'dump.rdb' >> .gitignore
-```
-
-##### Add queue with Redis to Git
-
-```bash
-git add .
-git commit -m "Use queue with Redis to send e-mails"
-```
-
-##### Next step: [Captcha](https://github.com/jp7internet/laravel-apz/wiki/Captcha)
+##### Next step: [Captcha](https://github.com/jp7io/laravel-apz/wiki/Captcha)

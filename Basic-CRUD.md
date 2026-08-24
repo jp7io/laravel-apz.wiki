@@ -1,41 +1,45 @@
 ## Basic CRUD
 
-##### Generate model and migration for articles
+##### Generate the model, migration and controller for articles
 
 ```bash
-php artisan make:model Article --migration
+php artisan make:model Article --migration --controller --resource
 ```
 
-##### Add custom fields to migration up
+`--resource` gives the controller the seven RESTful methods already stubbed out.
+
+##### Describe the table
+
+Migrations are anonymous classes now, and `id()` replaces `increments('id')`.
 
 ```bash
-nano database/migrations/*create_articles_table.php
+nano database/migrations/*_create_articles_table.php
 ```
 
 ```php
-    ...
-    public function up()
+    public function up(): void
     {
         Schema::create('articles', function (Blueprint $table) {
-            $table->increments('id');
+            $table->id();
             $table->string('title');
             $table->text('content');
             $table->timestamps();
         });
     }
-    ...
 ```
 
-##### Migrate database
+##### Run it
 
 ```bash
 php artisan migrate
 ```
 
-##### Add list of fields that can be mass assign
+##### Allow the fields to be mass assigned
+
+Models live in `app/Models` and are namespaced `App\Models`.
 
 ```bash
-nano app/Article.php
+nano app/Models/Article.php
 ```
 
 ```php
@@ -45,135 +49,142 @@ class Article extends Model
 }
 ```
 
-##### Create article using console
+##### Create one from the console
 
 ```bash
 php artisan tinker
 ```
 
-```bash
-App\Article::create(['title' => 'Article Title', 'content' => 'Article Content']);
+```php
+App\Models\Article::create(['title' => 'Article Title', 'content' => 'Article Content']);
 ```
 
-##### Generate articles controller
-
-```bash
-php artisan make:controller ArticlesController
-```
-
-##### Add basic RESTfull methods for articles controller
+##### Write the controller
 
 ```bash
 nano app/Http/Controllers/ArticlesController.php
 ```
+
+The app answers HTML and JSON from the same routes, so each method that can return either
+asks the request which one it wants. That is the whole of the "API first" idea here: no
+second controller, no separate routes.
 
 ```php
 <?php
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Http\Requests;
-use App\Http\Controllers\Controller;
-use App\Article;
+use Illuminate\Http\Response;
 
 class ArticlesController extends Controller
 {
-
-    public function index()
+    /** @return View|Collection<int, Article> */
+    public function index(Request $request): View|Collection
     {
-        return Article::all();
+        $articles = Article::all();
+
+        if ($request->wantsJson()) {
+            return $articles;
+        }
+
+        return view('articles.index', compact('articles'));
     }
 
-    public function store(Request $request)
+    public function create(): View
     {
-        return Article::create($request->all());
+        return view('articles.create', ['article' => new Article]);
     }
 
-    public function show(Article $article)
+    public function store(Request $request): Article|RedirectResponse
     {
-        return $article;
+        $article = Article::create($request->all());
+        session()->flash('flash_message', 'Article was stored with success');
+
+        if ($request->wantsJson()) {
+            return $article;
+        }
+
+        return to_route('articles.index');
     }
 
-    public function update(Request $request, Article $article)
+    public function show(Request $request, Article $article): View|Article
+    {
+        if ($request->wantsJson()) {
+            return $article;
+        }
+
+        return view('articles.show', compact('article'));
+    }
+
+    public function edit(Article $article): View
+    {
+        return view('articles.edit', compact('article'));
+    }
+
+    public function update(Request $request, Article $article): Article|RedirectResponse
     {
         $article->update($request->all());
-        return $article;
+        session()->flash('flash_message', 'Article was updated with success');
+
+        if ($request->wantsJson()) {
+            return $article;
+        }
+
+        return to_route('articles.index');
     }
 
-    public function destroy(Article $article)
+    public function destroy(Request $request, Article $article): Response|RedirectResponse
     {
-        return (string) $article->delete();
-    }
+        $article->delete();
+        session()->flash('flash_message', 'Article was removed with success');
 
+        if ($request->wantsJson()) {
+            return response()->noContent();
+        }
+
+        return to_route('articles.index');
+    }
 }
 ```
 
-##### Add routes for articles
+`Article $article` in the signature is route model binding: Laravel resolves the `{article}`
+segment of the URL into the record, and answers 404 by itself when there is none.
+
+##### Register the routes
 
 ```bash
-nano app/Http/routes.php
+nano routes/web.php
 ```
 
 ```php
-Route::singularResourceParameters();
-...
-Route::resource('articles', 'ArticlesController');
+<?php
+
+use App\Http\Controllers\ArticlesController;
+use Illuminate\Support\Facades\Route;
+
+Route::view('/', 'welcome');
+
+Route::resource('articles', ArticlesController::class);
 ```
 
-##### Start the server
+Controllers are referenced by class now. The string form (`'ArticlesController'`) and the
+namespace prefix that made it work were removed in Laravel 8.
+
+##### See what that produced
 
 ```bash
-php artisan serve
+php artisan route:list
 ```
 
-##### Create article using cURL
+##### Try the JSON side
 
 ```bash
-curl -H "Accept: application/json" \
-     http://localhost:8000/articles \
-     --data "title=Article Title" \
-     --data "content=Article Content"
+curl -H 'Accept: application/json' http://localhost:8011/articles
 ```
 
-```bash
-{"title":"Article Title","content":"Article Content"...}
-```
-
-##### List articles and check if the new record was created
-
-```bash
-curl -H "Accept: application/json" http://localhost:8000/articles
-```
-
-##### Show specific article
-
-```bash
-curl -H "Accept: application/json" http://localhost:8000/articles/1
-```
-
-##### Update an article
-
-```bash
-curl -X PATCH \
-     -H "Accept: application/json" \
-     --data "title=Edited Article Title" \
-     http://localhost:8000/articles/1
-```
-
-##### Remove article using cURL
-
-```bash
-curl -X DELETE \
-     -H "Accept: application/json" \
-     http://localhost:8000/articles/1
-```
-
-##### Add basic CRUD to Git
-
-```bash
-git add .
-git commit -m "Add articles basic CRUD"
-```
-
-##### Next step: [Validation](https://github.com/jp7internet/laravel-apz/wiki/Basic-CRUD-Validation)
+##### Next step: [Validation](https://github.com/jp7io/laravel-apz/wiki/Basic-CRUD-Validation)

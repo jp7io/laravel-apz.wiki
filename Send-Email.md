@@ -1,125 +1,59 @@
 ## Send Email
 
-##### Create article mailer
+##### Generate the mailable
 
 ```bash
-mkdir app/Mailers
-nano app/Mailers/ArticleMailer.php
+php artisan make:mail ArticleRecommendation --markdown=emails.article
+```
+
+Laravel 5.2 sent mail with `Mail::send('emails.article', $data, function ($message) { ... })`,
+a closure configuring the message. Mailables replaced that: the class is the message, so it can
+be constructed, queued, rendered and asserted on in a test.
+
+##### Write it
+
+```bash
+nano app/Mail/ArticleRecommendation.php
 ```
 
 ```php
 <?php
 
-namespace App\Mailers;
+namespace App\Mail;
 
-use Mail;
-use App\Article;
+use App\Models\Article;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
 
-class ArticleMailer
+class ArticleRecommendation extends Mailable implements ShouldQueue
 {
-    public function recommendTo($email, Article $article)
+    use Queueable, SerializesModels;
+
+    public function __construct(public Article $article) {}
+
+    public function envelope(): Envelope
     {
-        Mail::send('emails.article', ['article' => $article], function ($message) use ($email) {
-            $message->to($email)->subject('Recommendation');
-        });
+        return new Envelope(subject: 'Recommendation');
+    }
+
+    public function content(): Content
+    {
+        return new Content(markdown: 'emails.article');
     }
 }
 ```
 
-##### Create article mailer recommendation view
+`implements ShouldQueue` is the whole of "send this in the background". See
+[Jobs Queue](https://github.com/jp7io/laravel-apz/wiki/Jobs-Queue).
 
-```bash
-mkdir resources/views/emails
-nano resources/views/emails/article.blade.php
-```
+`SerializesModels` means the `Article` travels through the queue as its id and is looked up
+again when the job runs, instead of being serialized whole and going stale.
 
-```php
-<p>Dear friend,</p>
-<p>
-    Check this great article:
-    {!! link_to_route('articles.show', $article['title'], $article['id']) !!}
-</p>
-```
-
-##### Change configurations default e-mail from environment
-
-```bash
-nano config/mail.php
-```
-
-```php
-    ...
-    'from' => [
-        'address' => env('MAIL_ADDRESS'),
-        'name' => env('MAIL_NAME')
-    ],
-    ...
-```
-
-##### Add environment variables
-
-```bash
-nano .env
-```
-
-```bash
-...
-MAIL_DRIVER=smtp
-MAIL_HOST=smtp.yourmail.com
-MAIL_PORT=587
-MAIL_USERNAME=youruser
-MAIL_PASSWORD=yourpassword
-MAIL_ENCRYPTION=null
-MAIL_ADDRESS=youruser@yourmail.com
-MAIL_NAME="Laravel Apz"
-```
-
-##### Send recommendation using console
-
-```bash
-php artisan tinker
-```
-
-```bash
-$mailer = new \App\Mailers\ArticleMailer
-$mailer->recommendTo('me@domain.local', \App\Article::first());
-```
-
-##### Create recommendation request
-
-```bash
-php artisan make:request RecommendationRequest
-```
-
-##### Add validation
-
-```
-nano app/Http/Requests/RecommendationRequest.php
-```
-
-```php
-    ...
-    public function authorize()
-    {
-        return true;
-    }
-
-    public function rules()
-    {
-        return [
-            'email' => 'required|email'
-        ];
-    }
-    ...
-```
-
-##### Create recommendation controller
-
-```bash
-php artisan make:controller RecommendationsController
-```
-
-##### Add method to "store" recommendation
+##### The controller
 
 ```bash
 nano app/Http/Controllers/RecommendationsController.php
@@ -130,64 +64,74 @@ nano app/Http/Controllers/RecommendationsController.php
 
 namespace App\Http\Controllers;
 
-use Request;
 use App\Http\Requests\RecommendationRequest;
-use App\Http\Controllers\Controller;
-use App\Article;
-use App\Mailers\ArticleMailer;
+use App\Mail\ArticleRecommendation;
+use App\Models\Article;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Mail;
 
 class RecommendationsController extends Controller
 {
-    public function store(RecommendationRequest $request, Article $article, ArticleMailer $mailer)
+    public function create(Article $article): View
     {
-        $mailer->recommendTo($request->input('email'), $article);
+        return view('recommendations.create', compact('article'));
+    }
 
-        return ['Your recommendation was sent.'];
+    public function store(RecommendationRequest $request, Article $article): JsonResponse|RedirectResponse
+    {
+        Mail::to($request->string('email')->value())->queue(new ArticleRecommendation($article));
+        session()->flash('flash_message', 'Your recommendation was sent');
+
+        if ($request->wantsJson()) {
+            return response()->json(['message' => 'Your recommendation was sent']);
+        }
+
+        return to_route('articles.index');
     }
 }
-
 ```
 
-##### Create recommendations routes
+##### The form request
 
 ```bash
-nano app/Http/routes.php
+php artisan make:request RecommendationRequest
+nano app/Http/Requests/RecommendationRequest.php
 ```
 
 ```php
-...
-Route::resource('articles.recommendations', 'RecommendationsController', ['only' => ['create', 'store']]);
+<?php
+
+namespace App\Http\Requests;
+
+use App\Rules\Recaptcha;
+use Illuminate\Foundation\Http\FormRequest;
+
+class RecommendationRequest extends FormRequest
+{
+    /** @return array<string, mixed> */
+    public function rules(): array
+    {
+        return [
+            'email' => ['required', 'email:filter'],
+            'g-recaptcha-response' => [new Recaptcha],
+        ];
+    }
+}
 ```
 
-##### Restart the server
+##### Point the mailer somewhere safe
 
 ```bash
-php artisan serve
+nano .env
 ```
 
-##### Send recommendation using cURL
-
-```bash
-curl -H "Accept: application/json" \
-     http://localhost:8000/articles/1/recommendations \
-     --data "email=user@domain.local"
+```
+MAIL_MAILER=log
 ```
 
-```bash
-["Your recommendation was sent."]
-```
+Mail is written to `storage/logs/laravel.log` instead of being sent. Nothing leaves the machine
+while you are building.
 
-##### Check your mailbox or laravel.log
-
-```bash
-tail storage/logs/laravel.log
-```
-
-##### Add mailer to Git
-
-```bash
-git add .
-git commit -m "Add mailer to recommend article"
-```
-
-##### Next step: [Send Email Views](https://github.com/jp7internet/laravel-apz/wiki/Send-Email-Views)
+##### Next step: [Send Email Views](https://github.com/jp7io/laravel-apz/wiki/Send-Email-Views)

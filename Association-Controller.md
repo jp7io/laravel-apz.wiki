@@ -1,12 +1,15 @@
 ## Association Controller
 
-##### Generate authors controller
+##### Generate the authors controller
 
 ```bash
-php artisan make:controller AuthorsController
+php artisan make:controller AuthorsController --resource
 ```
 
-##### Add basic RESTfull methods for authors controller
+##### Write it
+
+It is the articles controller with a different model. The one thing worth copying exactly is
+`email:filter`.
 
 ```bash
 nano app/Http/Controllers/AuthorsController.php
@@ -17,205 +20,178 @@ nano app/Http/Controllers/AuthorsController.php
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AuthorRequest;
+use App\Models\Author;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Http\Requests;
-use App\Author;
+use Illuminate\Http\Response;
 
 class AuthorsController extends Controller
 {
-
-    public function index()
+    /** @return View|Collection<int, Author> */
+    public function index(Request $request): View|Collection
     {
-        return Author::all();
+        $authors = Author::orderBy('name')->get();
+
+        if ($request->wantsJson()) {
+            return $authors;
+        }
+
+        return view('authors.index', compact('authors'));
     }
 
-    public function store(Request $request)
+    public function create(): View
     {
-        return Author::create($request->all());
+        return view('authors.create', ['author' => new Author]);
     }
 
-    public function show(Author $author)
+    public function store(AuthorRequest $request): Author|RedirectResponse
     {
-        return $author;
+        $author = Author::create($request->validated());
+        session()->flash('flash_message', 'Author was stored with success');
+
+        if ($request->wantsJson()) {
+            return $author;
+        }
+
+        return to_route('authors.index');
     }
 
-    public function update(Request $request, Author $author)
+    public function show(Request $request, Author $author): View|Author
     {
-        $author->update($request->all());
-        return $author;
+        if ($request->wantsJson()) {
+            return $author;
+        }
+
+        return view('authors.show', compact('author'));
     }
 
-    public function destroy(Author $author)
+    public function edit(Author $author): View
     {
-        return (string) $author->delete();
+        return view('authors.edit', compact('author'));
     }
 
+    public function update(AuthorRequest $request, Author $author): Author|RedirectResponse
+    {
+        $author->update($request->validated());
+        session()->flash('flash_message', 'Author was updated with success');
+
+        if ($request->wantsJson()) {
+            return $author;
+        }
+
+        return to_route('authors.index');
+    }
+
+    public function destroy(Request $request, Author $author): Response|RedirectResponse
+    {
+        $author->delete();
+        session()->flash('flash_message', 'Author was removed with success');
+
+        if ($request->wantsJson()) {
+            return response()->noContent();
+        }
+
+        return to_route('authors.index');
+    }
 }
 ```
 
-##### Add routes for authors
-
-```bash
-nano app/Http/routes.php
-```
-
-```php
-Route::resource('authors', 'AuthorsController');
-```
-
-##### Create author using cURL
-
-```bash
-php artisan serve
-```
-
-```bash
-curl -H "Accept: application/json" \
-     http://localhost:8000/authors \
-     --data "name=Author Name" \
-     --data "email=author@domain.local"
-```
-
-```bash
-{"name":"Author Name","email":"author@domain.local"...}
-```
-
-##### Open authors index and check if the new record was created
-
-```bash
-curl -H "Accept: application/json" \
-     http://localhost:8000/authors
-```
-
-##### Generate authors request for validation
+##### Its form request
 
 ```bash
 php artisan make:request AuthorRequest
-```
-
-##### Add validations rules and change authorize to return true
-
-```bash
 nano app/Http/Requests/AuthorRequest.php
 ```
 
 ```php
-    ...
-    public function authorize()
-    {
-        return true;
-    }
+<?php
 
-    public function rules()
+namespace App\Http\Requests;
+
+use App\Rules\Recaptcha;
+use Illuminate\Foundation\Http\FormRequest;
+
+class AuthorRequest extends FormRequest
+{
+    /** @return array<string, mixed> */
+    public function rules(): array
     {
         return [
-            'name' => 'required',
-            'email' => 'required|email'
+            'name' => ['required'],
+            'email' => ['required', 'email:filter'],
+            'g-recaptcha-response' => [new Recaptcha],
         ];
     }
-    ...
-```
-
-##### Change authors controller to use authors request
-
-```bash
-nano app/Http/Controllers/AuthorsController.php
-```
-
-```php
-namespace App\Http\Controllers;
-
-use Illuminate\Http\Request;
-use App\Http\Requests\AuthorRequest;
-use App\Http\Controllers\Controller;
-use App\Author;
-
-class AuthorsController extends Controller
-    ...
-    public function store(AuthorRequest $request)
-    ...
-    public function update(AuthorRequest $request, Author $author)
-    ...
 }
 ```
 
-##### Try to create invalid author using cURL
+Laravel's bare `email` rule is RFC validation, which accepts `debug@debug` as a valid address.
+These addresses get posted to, so `email:filter` is the rule that belongs here: it is
+`filter_var` with `FILTER_VALIDATE_EMAIL`, which is what the `email` rule meant in Laravel 5.2.
+
+##### Let articles choose an author
 
 ```bash
-curl -H "Accept: application/json" \
-     http://localhost:8000/authors \
-     --data "name=Author Name" \
-     --data "email=invalid_email_address"
+nano app/Http/Controllers/ArticlesController.php
 ```
 
-```
-{"email":["The email must be a valid email address."]}
+```php
+    public function create(): View
+    {
+        return view('articles.create', [
+            'article' => new Article,
+            'authors' => Author::orderBy('name')->pluck('name', 'id'),
+        ]);
+    }
+
+    public function edit(Article $article): View
+    {
+        return view('articles.edit', [
+            'article' => $article,
+            'authors' => Author::orderBy('name')->pluck('name', 'id'),
+        ]);
+    }
 ```
 
-##### Create valid author using cURL
+`pluck('name', 'id')` replaces 5.2's `lists('name', 'id')`, which was removed in Laravel 5.3.
 
-```bash
-curl -H "Accept: application/json" \
-     http://localhost:8000/authors \
-     --data "name=Author Name" \
-     --data "email=author@domain.local"
-```
-
-```bash
-{"name":"Author Name","email":"author@domain.local"...}
-```
-
-##### Add author_id as required in article validation
+##### Validate the author
 
 ```bash
 nano app/Http/Requests/ArticleRequest.php
 ```
 
 ```php
-    ...
-    public function rules()
-    {
-        return [
-            'title' => 'required|min:3',
-            'content' => 'required',
-            'author_id' => 'required',
-        ];
-    }
-    ...
+            'author_id' => ['required', 'exists:authors,id'],
 ```
 
-##### Try to create article without author using cURL
+`exists` is what stops a hand-crafted request pointing an article at an author that was never
+there.
+
+##### Load the relationship with the list
 
 ```bash
-curl -H "Accept: application/json" \
-     http://localhost:8000/articles \
-     --data "title=Article Title" \
-     --data "content=Article Content"
+nano app/Http/Controllers/ArticlesController.php
 ```
 
-```
-{"author_id":["The author id field is required."]}
+```php
+        $articles = Article::with('author')->get();
 ```
 
-##### Create article with author using cURL
+Without `with('author')`, rendering the author's name in a list of 20 articles runs 21
+queries. This is the n+1 problem, and eager loading is the whole fix.
+
+##### Register the routes
 
 ```bash
-curl -H "Accept: application/json" \
-     http://localhost:8000/articles \
-     --data "title=My Article Title" \
-     --data "content=My Article Content" \
-     --data "author_id=1"
+nano routes/web.php
 ```
 
-```bash
-{"title":"My Article Title","content":"My Article Content","author_id":"1"...}
+```php
+Route::resource('authors', AuthorsController::class);
 ```
 
-##### Add associations controller to Git
-
-```bash
-git add .
-git commit -m "Add authors associations controller"
-```
-
-##### Next step: [Association Views](https://github.com/jp7internet/laravel-apz/wiki/Association-Views)
+##### Next step: [Association Views](https://github.com/jp7io/laravel-apz/wiki/Association-Views)

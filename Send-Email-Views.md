@@ -1,111 +1,79 @@
 ## Send Email Views
 
-##### Add create method and HTML returns to recommendations controller
+##### The message body
 
 ```bash
-nano app/Http/Controllers/RecommendationsController.php
+nano resources/views/emails/article.blade.php
 ```
 
-```php
-...
+```blade
+<x-mail::message>
+Dear friend,
 
-class RecommendationsController extends Controller
-{
-    public function create(Article $article)
-    {
-        return view('recommendations.create', compact('article'));
-    }
+Check this great article: [{{ $article->title }}]({{ route('articles.show', $article) }})
 
-    public function store(RecommendationRequest $request, Article $article, ArticleMailer $mailer)
-    {
-        $mailer->recommendTo($request->input('email'), $article);
-        session()->flash('flash_message', 'Your recommendation was sent.');
-
-        if (Request::wantsJson()) {
-            return ['Your recommendation was sent.'];
-        } else {
-            return redirect('articles');
-        }
-    }
-}
-
+Thanks,<br>
+{{ config('app.name') }}
+</x-mail::message>
 ```
 
-##### Create recommendations views
+`<x-mail::message>` is one of the mail components the framework ships. It renders markdown
+into a responsive HTML e-mail with inlined CSS, and produces a plain-text alternative from the
+same source. Nothing to install and nothing to publish, unless you want to restyle it:
 
 ```bash
-mkdir resources/views/recommendations/
+php artisan vendor:publish --tag=laravel-mail
+```
+
+##### The form
+
+```bash
 nano resources/views/recommendations/create.blade.php
 ```
 
+```blade
+<x-layout title="Recommend an article">
+    <x-alert />
+
+    <h2 class="mb-6 text-xl font-semibold tracking-tight">Recommend "{{ $article->title }}" by e-mail</h2>
+
+    <form id="recommendations-form" method="POST" action="{{ route('articles.recommendations.store', $article) }}">
+        @csrf
+
+        <x-form.field name="email" label="E-mail">
+            <x-form.input name="email" type="email" />
+        </x-form.field>
+
+        <x-form.recaptcha />
+
+        <x-button>Send Recommendation</x-button>
+    </form>
+</x-layout>
+```
+
+##### Link to it from the list
+
+```blade
+<x-button href="{{ route('articles.recommendations.create', $article) }}" variant="secondary">Recommend</x-button>
+```
+
+##### Preview it without sending anything
+
+A mailable can be returned straight from a route, which renders it in the browser:
+
 ```php
-@extends($layout)
-
-@section('content')
-    @include('shared.alert')
-    <h4>Recommend "{{ $article->title }}" by e-mail</h4>
-    <p>
-        {!! Form::open(['route' => ['articles.recommendations.store', $article->id]]) !!}
-            <div class='form-group'>
-                {!! Form::label('email', 'Email:') !!}
-                {!! Form::text('email', null, ['class' => 'form-control']) !!}
-            </div>
-            {!! Form::submit('Send Recommendation', ['class' => 'btn btn-primary']) !!}
-        {!! Form::close() !!}
-    </p>
-@endsection
+Route::get('/preview', fn () => new App\Mail\ArticleRecommendation(App\Models\Article::first()));
 ```
 
-##### Add link to recommend article
+Delete the route once you have looked. Better still, assert on it in a test instead, which is
+what [Feature Tests](https://github.com/jp7io/laravel-apz/wiki/Feature-Tests) does.
+
+##### Send one
+
+Submit the form, then:
 
 ```bash
-nano resources/views/articles/index.blade.php
+tail -f storage/logs/laravel.log
 ```
 
-```php
-    ...
-    <table class="table">
-        <tr>
-            <th>Edit</th>
-            <th>Delete</th>
-            <th>Recommend</th>
-            <th>Title</th>
-            <th>Author</th>
-        </tr>
-        @foreach ($articles as $article)
-            <tr>
-                <td>{!! link_to_route('articles.edit', 'Edit', $article->id, ['class' => 'btn btn-default']) !!}</td>
-                <td>
-                    {!! Form::open(['method' => 'DELETE', 'route' => ['articles.destroy', $article->id]]) !!}
-                        <button type="submit" class="btn btn-warning">Delete</button>
-                    {!! Form::close() !!}
-                </td>
-                <td>{!! link_to_route('articles.recommendations.create', 'Recommend', $article->id) !!}</td>
-                <td>{!! link_to_route('articles.show', $article->title, $article->id) !!}</td>
-                <td>{!! $article->author->name !!}</td>
-            </tr>
-        @endforeach
-    </table>
-    ...
-```
-
-##### Before running verify if you have this article
-
-```bash
-open http://localhost:8000/articles/1/recommendations/create
-```
-
-##### Check your mailbox or laravel.log
-
-```bash
-tail storage/logs/laravel.log
-```
-
-##### Add mailer views to Git
-
-```bash
-git add .
-git commit -m "Add mailer views"
-```
-
-##### Next step: [Jobs Queue](https://github.com/jp7internet/laravel-apz/wiki/Jobs-Queue)
+##### Next step: [Jobs Queue](https://github.com/jp7io/laravel-apz/wiki/Jobs-Queue)

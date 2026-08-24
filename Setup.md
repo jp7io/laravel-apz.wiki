@@ -1,108 +1,64 @@
-# Setup
+## Setup
 
-##### Create new Laravel project using the installer
-
-```bash
-composer global require "laravel/installer"
-laravel new laravel-apz
-```
-
-##### Enter in the app directory
+##### Create a new Laravel project
 
 ```bash
+composer create-project laravel/laravel laravel-apz
 cd laravel-apz
 ```
 
-##### Change .gitignore to ignore any .env except .env.example
+Laravel 13 needs PHP 8.4.1 or newer. The installer already gives you Vite, Tailwind and a
+sqlite database, so most of what the 5.2 version of this guide installed by hand is now the
+default.
+
+##### Look at what you were given
 
 ```bash
-nano .gitignore
+ls
 ```
+
+The pieces this guide will touch:
+
+| Path | What it is |
+|---|---|
+| `bootstrap/app.php` | routing, middleware and exception handling, all in one place |
+| `routes/web.php` | every URL the app answers |
+| `app/Models` | Eloquent models |
+| `database/migrations` | schema, as anonymous classes |
+| `resources/views` | Blade templates and components |
+| `resources/css`, `resources/js` | the front end Vite builds |
+
+There is no `app/Http/Kernel.php` and no `app/Console/Kernel.php`. Middleware and scheduled
+commands are configured in `bootstrap/app.php` and `routes/console.php`.
+
+##### Confirm the database
+
+`.env` already points at sqlite, and `composer create-project` created and migrated the file:
 
 ```bash
-.env*
-!.env.example
+php artisan migrate:status
 ```
 
-##### Change default database to sqlite
+##### Pin the port
+
+The framework default is 8000, which is a busy port on a machine running more than one
+project. Pick one and make it the default:
 
 ```bash
-nano .env
+echo 'SERVER_PORT=8011' >> .env
 ```
 
-```bash
-...
-DB_CONNECTION=sqlite
-...
-```
+`artisan serve` reads `SERVER_PORT` as its option default, which also means it now fails
+outright when the port is taken instead of quietly moving to the next one.
 
-##### Create database
-
-```bash
-touch database/database.sqlite
-```
-
-##### Add database to .gitignore
-
-```bash
-echo '/database/*.sqlite' >> .gitignore
-```
-
-##### Require PHP 5.5.x and HTML/Forms helpers via composer
-
-```bash
-composer require php:~5.5.0
-composer require laravelcollective/html
-```
-
-##### Add HTML and Forms helpers services providers and facades
-
-```bash
-nano config/app.php
-```
-
-```php
-    'providers' => [
-        ...
-        Collective\Html\HtmlServiceProvider::class,
-    ]
-    ...
-    'aliases' => [
-        ...
-        'Form'      => Collective\Html\FormFacade::class,
-        'Html'      => Collective\Html\HtmlFacade::class,
-    ]
-```
-
-##### Override tokensMatch to not use token when request wants JSON
-
-```bash
-nano app/Http/Middleware/VerifyCsrfToken.php
-```
-
-```php
-    protected function tokensMatch($request)
-    {
-        if ($request->wantsJson()) {
-            return true;
-        }
-        return parent::tokensMatch($request);
-    }
-```
-
-##### Start Laravel server
+##### Start the app
 
 ```bash
 php artisan serve
+open http://localhost:8011
 ```
 
-##### Open app in the browser
-
-```bash
-open http://localhost:8000
-```
-
-##### Create Git Repo, add all files and commit
+##### Commit
 
 ```bash
 git init
@@ -110,4 +66,4 @@ git add .
 git commit -m "Basic Laravel app files"
 ```
 
-##### Next step: [Basic CRUD](https://github.com/jp7internet/laravel-apz/wiki/Basic-CRUD)
+##### Next step: [Basic CRUD](https://github.com/jp7io/laravel-apz/wiki/Basic-CRUD)

@@ -1,130 +1,133 @@
 ## Cached External Content
 
-##### Create model Api
+Cache the reading, and refresh it on a schedule instead of on a page view.
+
+##### The service
 
 ```bash
-nano app/WeatherApi.php
+nano app/Services/WeatherApi.php
 ```
 
 ```php
 <?php
 
-namespace App;
+namespace App\Services;
 
-use Cache;
-use Carbon\Carbon;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
+/**
+ * The reading is cached as a plain array, never as a Weather.
+ *
+ * Laravel ships `cache.serializable_classes => false`, so any object put in the cache comes back
+ * as __PHP_Incomplete_Class. It is silent on the `array` store the test suite uses and a 500 on
+ * every page under the database store the app actually runs on.
+ */
 class WeatherApi
 {
+    private const string CACHE_KEY = 'weather.current';
 
-    public function data()
-    {
-        return Cache::get('Weather.reads') ?: $this->update();
-    }
+    private const string ENDPOINT = 'https://api.openweathermap.org/data/2.5/weather';
 
-    public function update($urlApi = null)
+    private const int FAILURE_TTL = 600;
+
+    public function current(): ?Weather
     {
-        if (is_null($urlApi)) {
-            $urlApi = 'https://api.openweathermap.org/data/2.5/weather?q=Sao%20Paulo,br&units=metric&APPID=' . getenv('WEATHER_APPID');
+        if (! $this->configured()) {
+            return null;
         }
 
-        $json = file_get_contents($urlApi);
-        $response = json_decode($json);
-        $data = $response->main;
-        $data->updated_at = Carbon::now()->toDateTimeString();
+        $cached = Cache::get(self::CACHE_KEY);
 
-        Cache::forever('Weather.reads', $data);
+        if ($cached !== null) {
+            // `false` is a cached failure. Without it an outage at OpenWeather is re-dialled on
+            // every single page render, since the navbar asks for the reading on all of them.
+            return $cached ? Weather::fromArray($cached) : null;
+        }
 
-        return $data;
+        $weather = $this->fetch();
+
+        $weather === null
+            ? Cache::put(self::CACHE_KEY, false, self::FAILURE_TTL)
+            : Cache::forever(self::CACHE_KEY, $weather->toArray());
+
+        return $weather;
     }
-}
-```
 
-##### Generate weather service provider
-
-```bash
-php artisan make:provider WeatherProvider
-```
-
-##### Add api data in the partial
-
-```bash
-nano app/Providers/WeatherProvider.php
-```
-
-```php
-<?php
-
-namespace App\Providers;
-
-use Illuminate\Support\ServiceProvider;
-use App\WeatherApi;
-
-class WeatherProvider extends ServiceProvider
-{
-    public function boot()
+    /** Force a fetch, keeping the last known reading if the call fails. Runs hourly. */
+    public function refresh(): ?Weather
     {
-        view()->composer('shared.nav', function ($view) {
-            $data = (new WeatherApi)->data();
-            $view->with('weather', $data);
-        });
+        if (! $this->configured()) {
+            return null;
+        }
+
+        $weather = $this->fetch();
+
+        if ($weather !== null) {
+            Cache::forever(self::CACHE_KEY, $weather->toArray());
+        }
+
+        return $weather;
     }
-    ...
+
+    private function configured(): bool
+    {
+        return filled(config('services.openweather.key'));
+    }
+
+    private function fetch(): ?Weather
+    {
+        $city = (string) config('services.openweather.city');
+
+        try {
+            $response = Http::timeout(5)->get(self::ENDPOINT, [
+                'q' => $city,
+                'units' => 'metric',
+                'appid' => config('services.openweather.key'),
+            ]);
+        } catch (ConnectionException) {
+            return null;
+        }
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        return new Weather(
+            city: $response->json('name') ?: $city,
+            temperature: (float) $response->json('main.temp'),
+            updatedAt: CarbonImmutable::now(),
+        );
+    }
 }
 ```
 
-##### Add weather service provider in the app
+Three things here were each paid for by a bug.
+
+**The reading is cached as an array, never as the `Weather` object.** Laravel ships
+`cache.serializable_classes => false`, so no PHP object survives a cache round trip: it comes
+back as `__PHP_Incomplete_Class`. The typed return then rejects it and every page 500s. The
+default is a defence against deserialization attacks if your `APP_KEY` leaks, and the right
+answer is to cache data rather than to widen the allowlist.
+
+That failure hides from the test suite, because `phpunit.xml` selects the `array` cache store,
+which holds live references and never serializes anything.
+[Tests Setup](https://github.com/jp7io/laravel-apz/wiki/Tests-Setup) says what to do about it.
+
+**A failure is cached too, as `false`.** Cache a null and `Cache::get()` cannot tell it from a
+miss, so an outage at OpenWeather is re-dialled on every single render. A sentinel value fixes
+that; ten minutes is short enough to recover quickly.
+
+**`configured()` guards both entry points.** Guarding only the read path leaves `refresh()`
+calling the API with no key, which means the hourly scheduled command makes a pointless
+external request on every install that never set one.
+
+##### The command
 
 ```bash
-nano config/app.php
-```
-
-```php
-'providers' => [
-        ...
-        App\Providers\WeatherProvider::class,
-    ],
-```
-
-##### Change weather placeholder to use PHP array
-
-```bash
-nano resources/views/shared/nav.blade.php
-```
-
-```php
-<li class="navbar-text">
-    Sao Paulo: {{ $weather->temp }} Celsius.
-    Last update {{ $weather->updated_at }}
-</li>
-```
-
-##### Comment out load weather by ajax
-
-```bash
-nano resources/assets/js/loadRemoteContent.js
-```
-
-```js
-...
-//$(function() {
-//    loadWeather();
-//});
-```
-
-```bash
-gulp
-```
-
-##### Generate command to update weather
-
-```bash
-php artisan make:console WeatherUpdate --command=weather:update
-```
-
-##### Update description and call WeatherApi
-
-```bash
+php artisan make:command WeatherUpdate
 nano app/Console/Commands/WeatherUpdate.php
 ```
 
@@ -133,108 +136,57 @@ nano app/Console/Commands/WeatherUpdate.php
 
 namespace App\Console\Commands;
 
+use App\Services\WeatherApi;
 use Illuminate\Console\Command;
-use App\WeatherApi;
 
 class WeatherUpdate extends Command
 {
-    ...
+    protected $signature = 'weather:update';
 
-    protected $description = 'Update weather data.';
+    protected $description = 'Fetch the current weather reading and cache it';
 
-    ...
-
-    public function handle()
+    public function handle(WeatherApi $api): int
     {
-        $api = new WeatherApi;
-        $data = $api->update();
-        echo json_encode($data) . PHP_EOL;
+        $weather = $api->refresh();
+
+        if ($weather === null) {
+            $this->error('No reading. Check services.openweather.key and the upstream API.');
+
+            return self::FAILURE;
+        }
+
+        $this->info("{$weather->city}: {$weather->temperature} Celsius at {$weather->updatedAt}");
+
+        return self::SUCCESS;
     }
 }
 ```
 
-##### Schedule weather update command
+Commands in `app/Console/Commands` are registered automatically. Laravel 5.2 needed each one
+listed in a `$commands` array on the console kernel.
+
+##### Schedule it
 
 ```bash
-nano app/Console/Kernel.php
+nano routes/console.php
 ```
 
 ```php
 <?php
-...
-class Kernel extends ConsoleKernel
-{
-    protected $commands = [
-        ...
-        \App\Console\Commands\WeatherUpdate::class,
-    ];
 
-    protected function schedule(Schedule $schedule)
-    {
-        ...
-        $schedule->command('weather:update')
-                 ->hourly();
-    }
-}
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('weather:update')->hourly();
 ```
-
-##### Test weather update
 
 ```bash
 php artisan weather:update
+php artisan schedule:list
 ```
 
-```json
-{"temp":20.54,"pressure":1020,"humidity":72,"temp_min":20,"temp_max":21,"updated_at":"2015-07-07 17:41:04"}
-```
+##### Read it in the view
 
-##### Start the server
+`WeatherApi::current()` now answers from the cache, so the component from the previous step
+costs nothing per render.
 
-```bash
-php artisan serve
-```
-
-##### Open any page in the browser and check for weather info
-
-```bash
-open http://localhost:8000
-```
-
-##### Set redis as default cache driver on envioriment variables and set WEATHER_APPID
-
-```bash
-nano .env
-```
-
-```bash
-CACHE_DRIVER=redis
-...
-WEATHER_APPID=YOUR_WEATHER_APPID
-```
-
-##### Run redis server
-
-```bash
-redis-server
-```
-
-##### Restart the server
-
-```bash
-php artisan serve
-```
-
-##### Check again
-
-```bash
-open http://localhost:8000
-```
-
-##### Add cached external content to Git
-
-```bash
-git add .
-git commit -m "Add cached external content"
-```
-
-##### Next step: [Tests Setup](https://github.com/jp7internet/laravel-apz/wiki/Tests-Setup)
+##### Next step: [Tests Setup](https://github.com/jp7io/laravel-apz/wiki/Tests-Setup)

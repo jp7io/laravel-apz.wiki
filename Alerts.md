@@ -1,138 +1,71 @@
 ## Alerts
 
-##### Add flash messages on articles controller
+Two things need saying on screen: validation failures, and confirmation that something worked.
+
+##### The component
 
 ```bash
-nano app/Http/Controllers/ArticlesController.php
+nano resources/views/components/alert.blade.php
 ```
 
-```php
-...
-        public function store(ArticleRequest $request)
-        {
-            $article = Article::create($request->all());
-            session()->flash('flash_message', 'Article was stored with success');
-            ...
-        }
-        ...
-        public function update(ArticleRequest $request, Article $article)
-        {
-            $article->update($request->all());
-            session()->flash('flash_message', 'Article was updated with success');
-            ...
-        }
-        ...
-        public function destroy(Article $article)
-        {
-            $deleted = $article->delete();
-            session()->flash('flash_message', 'Article was removed with success');
-            ...
-        }
-...
-
-```
-
-##### Add flash messages on authors controller
-
-```bash
-nano app/Http/Controllers/AuthorsController.php
-```
-
-```php
-...
-        public function store(AuthorRequest $request)
-        {
-            $author = Author::create($request->all());
-            session()->flash('flash_message', 'Author was stored with success');
-            ...
-        }
-        ...
-        public function update(AuthorRequest $request, Author $author)
-        {
-            $author->update($request->all());
-            session()->flash('flash_message', 'Author was updated with success');
-            ...
-        }
-        ...
-        public function destroy(Author $author)
-        {
-            $deleted = $author->delete();
-            session()->flash('flash_message', 'Author was removed with success');
-            ...
-        }
-...
-```
-
-##### Create alert partial to show error and flash messages
-
-```bash
-nano resources/views/shared/alert.blade.php
-```
-
-```php
-<div id='alert-box' class="alert alert-danger"
-{!! $errors->any() ? '' : "style='display: none'" !!}
->
-    <b>Ops...</b>
-    <ul>
-        @if ($errors->any())
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        @endif
+```blade
+<div id="alert-box" @class([
+    'mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800',
+    'hidden' => $errors->isEmpty(),
+])>
+    <p class="font-semibold">Ops...</p>
+    <ul class="mt-1 list-disc space-y-0.5 ps-5 text-sm">
+        @foreach ($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
     </ul>
 </div>
 
-@if (Session::has('flash_message'))
-    <div class="alert alert-info">
-        {{ Session::get('flash_message') }}
+@if (session('flash_message'))
+    <div id="flash-message" class="mb-6 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sky-800">
+        {{ session('flash_message') }}
     </div>
 @endif
 ```
 
-##### Add alert partial to articles and authors index
+The error box renders on every page and hides itself when there is nothing to say. That looks
+wasteful and is deliberate: [Ajax CRUD](https://github.com/jp7io/laravel-apz/wiki/Ajax-CRUD)
+fills this element from JavaScript after a failed submit, so it has to be in the document
+before the failure happens.
 
-```bash
-nano resources/views/articles/index.blade.php; \
-nano resources/views/authors/index.blade.php
-```
+`@class([...])` is a Blade directive that takes a map of class to condition and emits the ones
+that are true, which beats interpolating a ternary into a class attribute.
 
-```php
-...
-@section('content')
-    @include('shared.alert')
-...
-```
+`$errors` is always defined in a view. Laravel shares it from the session on every request, so
+there is no need to check whether it exists.
 
-##### Add alert partial to articles and authors form
-
-```bash
-nano resources/views/articles/form.blade.php; \
-nano resources/views/authors/form.blade.php
-```
+##### Flash a message from the controller
 
 ```php
-@include('shared.alert')
-...
+        session()->flash('flash_message', 'Article was stored with success');
 ```
 
-##### Run the server
+`flash()` rather than `->with()` on the redirect, because these controllers also return JSON.
+Flashing directly means the message is waiting in the session whichever branch returns, which
+is what lets the ajax path show it after a JSON response.
+
+##### Use it
 
 ```bash
-php artisan serve
+nano resources/views/articles/index.blade.php
 ```
 
-##### Create a new article in the browser to check the results
-
-```bash
-open http://localhost:8000/articles/create
+```blade
+<x-layout title="Articles">
+    <x-alert />
+    ...
+</x-layout>
 ```
 
-##### Add alerts to Git
+Include it in the forms too, so a failed submit shows the list of errors above the fields.
 
-```bash
-git add .
-git commit -m "Add alerts"
-```
+##### Try it
 
-##### Next step: [Welcome Page](https://github.com/jp7internet/laravel-apz/wiki/Welcome-page)
+Submit the article form empty.
+
+##### Next step: [Welcome page](https://github.com/jp7io/laravel-apz/wiki/Welcome-page)

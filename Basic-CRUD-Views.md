@@ -1,204 +1,121 @@
-## CRUD Views
+## Views
 
-##### Add HTML returns in articles controller
+The 5.2 version of this guide used `laravelcollective/html` for `Form::open()` and
+`Form::text()`. That package is abandoned. Blade components replace it, and they are part of
+the framework rather than a dependency.
 
-```bash
-nano app/Http/Controllers/ArticlesController.php
-```
-
-```php
-<?php
-
-namespace App\Http\Controllers;
-
-use Request;
-use App\Http\Requests\ArticleRequest;
-use App\Article;
-
-class ArticlesController extends Controller
-{
-
-    public function index()
-    {
-        $articles = Article::all();
-
-        if (Request::wantsJson()) {
-            return $articles;
-        } else {
-            return view('articles.index', compact('articles'));
-        }
-    }
-
-    public function create()
-    {
-        $article = new Article;
-
-        return view('articles.create', compact('article'));
-    }
-
-    public function store(ArticleRequest $request)
-    {
-        $article = Article::create($request->all());
-
-        if (Request::wantsJson()) {
-            return $article;
-        } else {
-            return redirect('articles');
-        }
-    }
-
-    public function show(Article $article)
-    {
-        if (Request::wantsJson()) {
-            return $article;
-        } else {
-            return view('articles.show', compact('article'));
-        }
-    }
-
-    public function edit(Article $article)
-    {
-        return view('articles.edit', compact('article'));
-    }
-
-    public function update(ArticleRequest $request, Article $article)
-    {
-        $article->update($request->all());
-
-        if (Request::wantsJson()) {
-            return $article;
-        } else {
-            return redirect('articles');
-        }
-    }
-
-    public function destroy(Article $article)
-    {
-        $deleted = $article->delete();
-
-        if (Request::wantsJson()) {
-            return (string) $deleted;
-        } else {
-            return redirect('articles');
-        }
-    }
-}
-```
-
-##### Create articles views folder
+##### Create the views directory
 
 ```bash
-mkdir resources/views/articles
+mkdir -p resources/views/articles
 ```
 
-##### Create view for index action
+##### The list
 
 ```bash
 nano resources/views/articles/index.blade.php
 ```
 
-```php
+```blade
 <h1>Articles</h1>
-{!! link_to_route('articles.create', 'New Article') !!}
-<table border="1">
-    <tr>
-        <th>Edit</th>
-        <th>Delete</th>
-        <th>Title</th>
-    </tr>
+
+<a href="{{ route('articles.create') }}">New Article</a>
+
+<table>
     @foreach ($articles as $article)
         <tr>
-            <td>{!! link_to_route('articles.edit', 'Edit', $article->id) !!}</td>
+            <td><a href="{{ route('articles.show', $article) }}">{{ $article->title }}</a></td>
+            <td><a href="{{ route('articles.edit', $article) }}">Edit</a></td>
             <td>
-                {!! Form::open(['method' => 'DELETE', 'route' => ['articles.destroy', $article->id]]) !!}
+                <form method="POST" action="{{ route('articles.destroy', $article) }}">
+                    @csrf
+                    @method('DELETE')
                     <button type="submit">Delete</button>
-                {!! Form::close() !!}
+                </form>
             </td>
-            <td>{!! link_to_route('articles.show', $article->title, $article->id) !!}</td>
         </tr>
     @endforeach
 </table>
 ```
 
-##### Create view for show action
+`route('articles.show', $article)` takes the model itself, not `$article->id`. Passing the
+model lets route model binding pick the key, so changing the key later changes nothing here.
 
-```bash
-nano resources/views/articles/show.blade.php
-```
+`@csrf` writes the hidden token field. `@method('DELETE')` writes a hidden `_method` field,
+because a browser form can only send GET and POST.
 
-```php
-<article>
-    <h1>{{ $article->title }}</h1>
-    <div>{{ $article->content }}</div>
-</article>
-{!! link_to_route('articles.index', 'Articles') !!}
-```
-
-##### Create view for create action
-
-```bash
-nano resources/views/articles/create.blade.php
-```
-
-```php
-{!! Form::open(['route' => 'articles.store', 'id' => 'articles-form']) !!}
-    @include ('articles.form', ['submitButtonText' => 'Add Article'])
-{!! Form::close() !!}
-```
-
-##### Create view for edit action
-
-```bash
-nano resources/views/articles/edit.blade.php
-```
-
-```php
-{!! Form::model($article, ['method' => 'PATCH', 'route' => ['articles.update', $article->id], 'id' => 'articles-form']) !!}
-    @include ('articles.form', ['submitButtonText' => 'Edit Article'])
-{!! Form::close() !!}
-```
-
-##### Create form partial
+##### The form, shared by create and edit
 
 ```bash
 nano resources/views/articles/form.blade.php
 ```
 
-```php
+```blade
 <div>
-    {!! Form::label('title', 'Title:') !!}
-    {!! Form::text('title') !!}
+    <label for="title">Title:</label>
+    <input type="text" id="title" name="title" value="{{ old('title', $article->title) }}">
+    @error('title')<p>{{ $message }}</p>@enderror
 </div>
 <div>
-    {!! Form::label('content', 'Content:') !!}
-    {!! Form::textArea('content') !!}
+    <label for="content">Content:</label>
+    <textarea id="content" name="content">{{ old('content', $article->content) }}</textarea>
+    @error('content')<p>{{ $message }}</p>@enderror
 </div>
-{!! Form::submit($submitButtonText) !!}
+<button type="submit">{{ $submitButtonText }}</button>
 ```
 
-##### Start the server
+`old('title', $article->title)` is what refills the form after a failed submit: the value the
+user typed if there is one, the record's value otherwise. `@error` prints the message for one
+field.
+
+##### Create
 
 ```bash
-php artisan serve
+nano resources/views/articles/create.blade.php
 ```
 
-##### Create article in the browser using HTML forms
+```blade
+<form id="articles-form" method="POST" action="{{ route('articles.store') }}">
+    @csrf
+    @include('articles.form', ['submitButtonText' => 'Add Article'])
+</form>
+```
+
+##### Edit
 
 ```bash
-open http://localhost:8000/articles/create
+nano resources/views/articles/edit.blade.php
 ```
 
-##### Open articles in the browser and check if the new record was created
+```blade
+<form id="articles-form" method="POST" action="{{ route('articles.update', $article) }}">
+    @csrf
+    @method('PATCH')
+    @include('articles.form', ['submitButtonText' => 'Edit Article'])
+</form>
+```
+
+##### Show
 
 ```bash
-open http://localhost:8000/articles
+nano resources/views/articles/show.blade.php
 ```
 
-##### Add basic CRUD views to Git
+```blade
+<article>
+    <h1>{{ $article->title }}</h1>
+    <div>{{ $article->content }}</div>
+</article>
+
+<a href="{{ route('articles.index') }}">Back to articles</a>
+```
+
+##### Open it
 
 ```bash
-git add .
-git commit -m "Add articles views"
+open http://localhost:8011/articles
 ```
 
-##### Next step: [Association](https://github.com/jp7internet/laravel-apz/wiki/Association)
+It is unstyled. That is the next few steps.
+
+##### Next step: [Association](https://github.com/jp7io/laravel-apz/wiki/Association)

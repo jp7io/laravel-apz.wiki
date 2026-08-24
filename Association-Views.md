@@ -1,285 +1,93 @@
 ## Association Views
 
-##### Add HTML returns in authors controller
+##### The authors views
 
 ```bash
-nano app/Http/Controllers/AuthorsController.php
+mkdir -p resources/views/authors
 ```
 
-```php
-<?php
-
-namespace App\Http\Controllers;
-
-use Request;
-use App\Http\Requests\AuthorRequest;
-use App\Author;
-
-class AuthorsController extends Controller
-{
-
-    public function index()
-    {
-        $authors = Author::all();
-
-        if (Request::wantsJson()) {
-            return $authors;
-        } else {
-            return view('authors.index', compact('authors'));
-        }
-    }
-
-    public function create()
-    {
-        return view('authors.create');
-    }
-
-    public function store(AuthorRequest $request)
-    {
-        $author = Author::create($request->all());
-
-        if (Request::wantsJson()) {
-            return $author;
-        } else {
-            return redirect('authors');
-        }
-    }
-
-    public function show(Author $author)
-    {
-        if (Request::wantsJson()) {
-            return $author;
-        } else {
-            return view('authors.show', compact('author'));
-        }
-    }
-
-    public function edit(Author $author)
-    {
-        return view('authors.edit', compact('author'));
-    }
-
-    public function update(AuthorRequest $request, Author $author)
-    {
-        $author->update($request->all());
-
-        if (Request::wantsJson()) {
-            return $author;
-        } else {
-            return redirect('authors');
-        }
-    }
-
-    public function destroy(Author $author)
-    {
-        $deleted = $author->delete();
-
-        if (Request::wantsJson()) {
-            return (string) $deleted;
-        } else {
-            return redirect('authors');
-        }
-    }
-
-}
-```
-
-##### Create views folder
-
-```bash
-mkdir resources/views/authors
-```
-
-##### Create view for index action
-
-```bash
-nano resources/views/authors/index.blade.php
-```
-
-```php
-<h1>Authors</h1>
-{!! link_to_route('authors.create', 'New Author') !!}
-<table border="1">
-    <tr>
-        <th>Edit</th>
-        <th>Delete</th>
-        <th>Name</th>
-    </tr>
-    @foreach ($authors as $author)
-        <tr>
-            <td>{!! link_to_route('authors.edit', 'Edit', $author->id) !!}</td>
-            <td>
-                {!! Form::open(['method' => 'DELETE', 'route' => ['authors.destroy', $author->id]]) !!}
-                    <button type="submit">Delete</button>
-                {!! Form::close() !!}
-            </td>
-            <td>{!! link_to_route('authors.show', $author->name, $author->id) !!}</td>
-        </tr>
-    @endforeach
-</table>
-```
-
-##### Create view for show action
-
-```bash
-nano resources/views/authors/show.blade.php
-```
-
-```php
-<div>
-    <h1>{{ $author->name }}</h1>
-    <p>{{ $author->email }}</p>
-    {!! link_to_route('authors.index', 'Authors') !!}
-</div>
-```
-
-##### Create view for create action
-
-```bash
-nano resources/views/authors/create.blade.php
-```
-
-```php
-{!! Form::open(['route' => 'authors.store', 'id' => 'authors-form']) !!}
-    @include ('authors.form', ['submitButtonText' => 'Add Author'])
-{!! Form::close() !!}
-```
-
-##### Create view for edit action
-
-```bash
-nano resources/views/authors/edit.blade.php
-```
-
-```php
-{!! Form::model($author, ['method' => 'PATCH', 'route' => ['authors.update', $author->id], 'id' => 'authors-form']) !!}
-    @include ('authors.form', ['submitButtonText' => 'Edit Author'])
-{!! Form::close() !!}
-```
-
-##### Create form partial
+They are the articles views with different fields. The finished, styled versions are in
+[Tailwind CRUD](https://github.com/jp7io/laravel-apz/wiki/Tailwind-CRUD); for now the shape is
+what matters.
 
 ```bash
 nano resources/views/authors/form.blade.php
 ```
 
-```php
+```blade
 <div>
-    {!! Form::label('name', 'Name:') !!}
-    {!! Form::text('name') !!}
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" value="{{ old('name', $author->name) }}">
+    @error('name')<p>{{ $message }}</p>@enderror
 </div>
 <div>
-    {!! Form::label('email', 'E-mail:') !!}
-    {!! Form::text('email') !!}
+    <label for="email">E-mail:</label>
+    <input type="email" id="email" name="email" value="{{ old('email', $author->email) }}">
+    @error('email')<p>{{ $message }}</p>@enderror
 </div>
-{!! Form::submit($submitButtonText) !!}
+<button type="submit">{{ $submitButtonText }}</button>
 ```
 
-##### Add author to articles index
+`type="email"` is worth knowing about before you write tests: the browser refuses to submit
+a value with no `@` in it, so the server never sees it. A test proving the server rejects a
+bad address has to send one the browser will actually submit.
 
-```bash
-nano resources/views/articles/index.blade.php
-```
-
-```php
-...
-        <th>Title</th>
-        <th>Author</th>
-    </tr>
-...
-            <td>{!! link_to_route('articles.show', $article->title, $article->id) !!}</td>
-            <td>{!! $article->author->name !!}</td>
-       </tr>
-...
-```
-
-##### Add authors to create and edit on articles controller
-
-```bash
-nano app/Http/Controllers/ArticlesController.php
-```
-
-```php
-...
-use App\Author;
-
-class ArticlesController extends Controller
-{
-    ...
-    public function create()
-    {
-        $article = new Article;
-        $authors = Author::lists('name', 'id')->all();
-
-        return view('articles.create', compact('article', 'authors'));
-    }
-    ...
-    public function edit(Article $article)
-    {
-        $authors = Author::lists('name', 'id')->all();
-
-        return view('articles.edit', compact('article', 'authors'));
-    }
-    ...
-}
-```
-
-##### Add author to articles show
-
-```bash
-nano resources/views/articles/show.blade.php
-```
-
-```php
-...
-<article>
-    <h1>{{ $article->title }}</h1>
-    <div>{{ $article->content }}</div>
-    <div>{{ $article->author->name }}</div>
-</article>
-...
-```
-
-##### Add author to articles form
+##### Add the author to the articles form
 
 ```bash
 nano resources/views/articles/form.blade.php
 ```
 
+```blade
+<div>
+    <label for="author_id">Author:</label>
+    <select id="author_id" name="author_id">
+        @foreach ($authors as $value => $label)
+            <option value="{{ $value }}" @selected((string) old('author_id', $article->author_id) === (string) $value)>
+                {{ $label }}
+            </option>
+        @endforeach
+    </select>
+</div>
+```
+
+`@selected` is a Blade directive that prints `selected` when its expression is true. The cast
+to string on both sides is deliberate: `old()` returns strings from the request while the model
+returns an integer, and `0 == 'anything'` used to be true in PHP 7.
+
+##### Show the author on the article
+
+```bash
+nano resources/views/articles/show.blade.php
+```
+
+```blade
+    <p>by {{ $article->author->name }}</p>
+```
+
+##### Nested resource: recommend an article
+
+An article can be recommended to someone by e-mail. That is a resource nested under articles.
+
+```bash
+php artisan make:controller RecommendationsController
+nano routes/web.php
+```
+
 ```php
-...
-<div>
-    {!! Form::label('content', 'Content:') !!}
-    {!! Form::textArea('content') !!}
-</div>
-<div>
-    {!! Form::label('author_id', 'Author:') !!}
-    {!! Form::select('author_id', $authors, $article->author_id) !!}
-</div>
-...
-```
-
-##### Run the server
-
-```bash
-php artisan serve
-```
-
-##### Open authors and articles in the browser and play with CRUD
-
-```bash
-open http://localhost:8000/authors
+Route::resource('articles.recommendations', RecommendationsController::class)->only(['create', 'store']);
 ```
 
 ```bash
-open http://localhost:8000/articles
+php artisan route:list --path=recommendations
 ```
 
-##### Add associations views to Git
-
-```bash
-git add .
-git commit -m "Add authors associations views"
+```
+GET|HEAD   articles/{article}/recommendations/create
+POST       articles/{article}/recommendations
 ```
 
-##### Next step: [Basic Template](https://github.com/jp7internet/laravel-apz/wiki/Basic-Template)
+The `{article}` parameter is singular without being asked. Laravel 5.2 needed
+`Route::singularResourceParameters()` for that; it has been the default since 5.3.
+
+##### Next step: [Basic Template](https://github.com/jp7io/laravel-apz/wiki/Basic-Template)

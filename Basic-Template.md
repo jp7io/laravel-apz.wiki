@@ -1,78 +1,101 @@
 ## Basic Template
 
-##### Define template variable for all views
+Every view so far renders a fragment with no `<html>` around it. Laravel 5.2 solved that with
+`@extends` and `@yield`. Blade components are the modern answer, and they compose better: a
+component is a view that takes arguments, so the layout can decide things rather than just
+provide holes.
+
+##### Create the layout component
 
 ```bash
-nano app/Providers/AppServiceProvider.php
+mkdir -p resources/views/components
+nano resources/views/components/layout.blade.php
 ```
 
-```php
-    ...
-    public function boot()
-    {
-        view()->composer('*', function ($view) {
-            $layout = 'layouts.html';
-            $view->with(compact('layout'));
-        });
-    }
-    ...
-```
+```blade
+@props(['title' => 'Laravel Apz'])
 
-##### Create template folder and template for HTML
-
-```bash
-mkdir resources/views/layouts
-nano resources/views/layouts/html.blade.php
-```
-
-```php
-<!DOCTYPE html>
-<html>
+{{--
+    An ajax request gets the bare fragment, so the same route serves both a full page and the
+    body of the modal. Nothing server-side has to know which one the caller wanted.
+--}}
+@if (request()->ajax())
+    {{ $slot }}
+@else
+    <!DOCTYPE html>
+    <html lang="en" class="h-full">
     <head>
-        <title>Laravel Apz</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{{ $title }}</title>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body>
-        @yield('content')
+    <body class="flex h-full flex-col bg-slate-50 text-slate-900 antialiased">
+        <x-nav />
+
+        <main id="page-content" class="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
+            {{ $slot }}
+        </main>
+
+        <x-modal />
     </body>
-</html>
+    </html>
+@endif
 ```
 
-##### Add the follow block to all views
+Two things are doing work here.
 
-```php
-@extends($layout)
+`@props(['title' => 'Laravel Apz'])` declares an attribute with a default, so
+`<x-layout title="Articles">` sets the page title and `<x-layout>` still works.
 
-@section('content')
+The `request()->ajax()` branch is what makes [Ajax CRUD](https://github.com/jp7io/laravel-apz/wiki/Ajax-CRUD)
+possible later. An ajax request gets the bare `{{ $slot }}` and nothing else, so the same
+route serves a whole page to the browser and a fragment to JavaScript. No second endpoint, and
+no flag the controller has to pass.
+
+##### Create the navbar
+
+```bash
+nano resources/views/components/nav.blade.php
+```
+
+```blade
+<header class="border-b border-slate-200 bg-white">
+    <nav class="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4">
+        <a href="{{ url('/') }}" class="text-lg font-semibold tracking-tight">Laravel Apz</a>
+
+        <a href="{{ route('articles.index') }}" class="text-sm text-slate-600 hover:text-slate-900">Articles</a>
+        <a href="{{ route('authors.index') }}" class="text-sm text-slate-600 hover:text-slate-900">Authors</a>
+
+        <x-weather class="ms-auto" />
+    </nav>
+</header>
+```
+
+##### Wrap the views
+
+Every page view now nests in the component. Blade finds `<x-layout>` at
+`resources/views/components/layout.blade.php` by convention, with no registration anywhere.
+
+```bash
+nano resources/views/articles/index.blade.php
+```
+
+```blade
+<x-layout title="Articles">
+    <h1>Articles</h1>
     ...
-@endsection
+</x-layout>
 ```
+
+Do the same for the other views.
+
+##### Look at it
 
 ```bash
-nano resources/views/articles/index.blade.php;  \
-nano resources/views/articles/show.blade.php;   \
-nano resources/views/articles/create.blade.php; \
-nano resources/views/articles/edit.blade.php;   \
-nano resources/views/authors/index.blade.php;   \
-nano resources/views/authors/show.blade.php;    \
-nano resources/views/authors/create.blade.php;  \
-nano resources/views/authors/edit.blade.php;
+open http://localhost:8011/articles
 ```
 
-##### Open some pages in the browser and check
+Chrome and a navbar, still unstyled.
 
-```bash
-open http://localhost:8000/articles
-```
-
-```bash
-open http://localhost:8000/articles/create
-```
-
-##### Add basic template to Git
-
-```bash
-git add .
-git commit -m "Add basic template"
-```
-
-##### Next step: [Bootstrap](https://github.com/jp7internet/laravel-apz/wiki/Bootstrap)
+##### Next step: [Tailwind](https://github.com/jp7io/laravel-apz/wiki/Tailwind)

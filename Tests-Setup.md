@@ -1,214 +1,243 @@
 ## Tests Setup
 
-##### Add environment verification to allow run the server with testing environment
+The 5.2 version ran Codeception with three suites, a Selenium server and a `codeception.yml`.
+Laravel ships PHPUnit configured, so this step is mostly about knowing where the traps are.
+
+##### What is already there
 
 ```bash
-nano bootstrap/app.php
+cat phpunit.xml
 ```
 
-```php
-...
-if (!empty($argv) && in_array('--env=testing', $argv)) {
-    $app->loadEnvironmentFrom('.env.testing');
-}
+Two suites, `tests/Unit` and `tests/Feature`, and an in-memory sqlite database:
 
-return $app;
+```xml
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
 ```
 
-##### Copy env file for test environment
+##### The split this project uses
+
+`tests/Unit` is what needs no database: the weather cache and the reCAPTCHA rule, both driven
+through `Http::fake()`. `tests/Feature` is the HTTP surface. Both boot the application, which
+is why they extend `Tests\TestCase` rather than PHPUnit's own base class.
+
+##### Make the suite independent of the front end build
 
 ```bash
-cp .env .env.testing
-```
-
-##### Change app environment and add database file for test
-
-```bash
-nano .env.testing
-```
-
-```php
-APP_ENV=testing
-...
-SQLITE_FILE=testing.sqlite
-```
-
-##### Change database with environment
-
-```bash
-nano config/database.php
-```
-
-```php
-...
-'sqlite' => [
-            'driver'   => 'sqlite',
-            'database' => database_path(env('SQLITE_FILE', 'database.sqlite')),
-            'prefix'   => '',
-],
-...
-```
-
-##### Create database
-
-```bash
-touch database/testing.sqlite
-```
-
-##### Migrate test database
-
-```php
-php artisan migrate --env=testing
-```
-
-##### Add doctrine package with composer
-
-```bash
-composer require doctrine/dbal
-```
-
-##### Generate command to truncate database
-
-```bash
-php artisan make:console DbTruncate --command=db:truncate
-```
-
-##### Add truncate behavior and description
-
-```bash
-nano app/Console/Commands/DbTruncate.php
+nano tests/TestCase.php
 ```
 
 ```php
 <?php
 
-namespace App\Console\Commands;
+namespace Tests;
 
-use Illuminate\Console\Command;
-use DB;
+use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
-class DbTruncate extends Command
+abstract class TestCase extends BaseTestCase
 {
-    ...
-
-    protected $description = 'Truncate tables on testing environment.';
-
-    ...
-
-    public function handle()
+    /** The bundle is the browser suite's business; this one must run without a node build. */
+    protected function setUp(): void
     {
-        if (!\App::environment('testing')) {
-            echo 'Truncate aborted. You are not on a testing environment.';
-            return;
-        }
-        $tables = DB::connection()->getDoctrineSchemaManager()->listTableNames();
+        parent::setUp();
 
-        foreach ($tables as $name) {
-            //if you don't want to truncate migrations
-            if ($name == 'migrations') {
-                continue;
-            }
-            DB::table($name)->truncate();
-        }
+        $this->withoutVite();
     }
 }
 ```
 
-##### Add db:truncate command to the app
+Without `withoutVite()`, every test that renders a page fails with `Vite manifest not found`
+until someone runs `npm run build`. The real bundle is the browser suite's job.
+
+##### The trap worth knowing before you write a cache test
+
+`phpunit.xml` sets `CACHE_STORE=array`. The array store keeps live object references and never
+serializes, so it cannot see a value that the real store would refuse to unserialize. That gap
+hid a 500 on every page of this app.
+
+Any test that cares about the cache round trip has to say so:
 
 ```bash
-nano app/Console/Kernel.php
+nano tests/Feature/WeatherCacheTest.php
 ```
 
 ```php
-class Kernel extends ConsoleKernel
+<?php
+
+namespace Tests\Feature;
+
+use App\Services\Weather;
+use App\Services\WeatherApi;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+/**
+ * The cache round-trip on a store that actually serializes.
+ *
+ * phpunit.xml runs on the `array` store, which holds live references and therefore cannot see a
+ * value the framework refuses to unserialize. That gap hid a 500 on every page.
+ */
+class WeatherCacheTest extends TestCase
 {
-    ...
+    use RefreshDatabase;
 
-    protected $commands = [
-        ...
-        \App\Console\Commands\DbTruncate::class,
-    ];
+    protected function setUp(): void
+    {
+        parent::setUp();
 
-    ...
+        config([
+            'cache.default' => 'database',
+            'services.openweather.key' => 'test-key',
+            'services.openweather.city' => 'Sao Paulo,br',
+        ]);
+
+        Http::fake(['api.openweathermap.org/*' => Http::response(['name' => 'Sao Paulo', 'main' => ['temp' => 18]])]);
+    }
+
+    public function test_the_reading_survives_a_serializing_store(): void
+    {
+        $api = app(WeatherApi::class);
+        $api->refresh();
+
+        $weather = $api->current();
+
+        $this->assertInstanceOf(Weather::class, $weather);
+        $this->assertSame('Sao Paulo', $weather->city);
+        $this->assertSame(18.0, $weather->temperature);
+    }
+
+    public function test_the_navbar_shows_the_reading(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Sao Paulo: 18 Celsius');
+    }
+
+    public function test_the_navbar_stays_quiet_without_a_key(): void
+    {
+        config(['services.openweather.key' => null]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Celsius');
+    }
 }
 ```
 
-##### Add Codeception package with composer
+##### Factories
 
 ```bash
-composer require codeception/codeception --dev
+nano database/factories/AuthorFactory.php
 ```
 
-##### Generate basic Codeception files
+```php
+<?php
 
-```bash
-vendor/bin/codecept bootstrap
-```
+namespace Database\Factories;
 
-##### Add Laravel5 to Unit module
+use App\Models\Author;
+use Illuminate\Database\Eloquent\Factories\Factory;
 
-```bash
-nano tests/unit.suite.yml
-```
-
-```
-class_name: UnitTester
-modules:
-    enabled:
-        - Laravel5
-        - Asserts
-        - \Helper\Unit
-```
-
-##### Add Laravel5 and Rest modules for functional tests
-
-```bash
-nano tests/functional.suite.yml
-```
-
-```yml
-class_name: FunctionalTester
-modules:
-    enabled:
-        - Laravel5:
-            cleanup: false
-            environment_file: .env.testing
-        - REST:
-           depends: PhpBrowser
-           url: 'http://localhost:8000'
-        - \Helper\Functional
-```
-
-##### Verify if everything is ok
-
-```bash
-vendor/bin/codecept run
+/** @extends Factory<Author> */
+class AuthorFactory extends Factory
+{
+    /** @return array<string, mixed> */
+    public function definition(): array
+    {
+        return [
+            'name' => fake()->name(),
+            'email' => fake()->safeEmail(),
+        ];
+    }
+}
 ```
 
 ```bash
-Codeception PHP Testing Framework v2.1.1
-Powered by PHPUnit 4.7.7 by Sebastian Bergmann and contributors.
-
-Acceptance Tests (0) ------------------------
----------------------------------------------
-
-Functional Tests (0) ------------------------
----------------------------------------------
-
-Unit Tests (0) ------------------------------
----------------------------------------------
-
-Time: 174 ms, Memory: 13.50Mb
-
-No tests executed!
+nano database/factories/ArticleFactory.php
 ```
 
-##### Add tests setup to Git
+```php
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Article;
+use App\Models\Author;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/** @extends Factory<Article> */
+class ArticleFactory extends Factory
+{
+    /** @return array<string, mixed> */
+    public function definition(): array
+    {
+        return [
+            'title' => fake()->sentence(4),
+            'content' => fake()->paragraph(3),
+            'author_id' => Author::factory(),
+        ];
+    }
+}
+```
+
+Factories are classes now, one per model, resolved from the model's `HasFactory` trait. Laravel
+5.2 defined them all as closures in `database/factories/ModelFactory.php`.
 
 ```bash
-git add .
-git commit -m "Add tests setup"
+nano database/seeders/DatabaseSeeder.php
 ```
 
-##### Next step: [Functional Tests](https://github.com/jp7internet/laravel-apz/wiki/Functional-Tests)
+```php
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Article;
+use App\Models\Author;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        Author::factory(3)
+            ->has(Article::factory(2))
+            ->create();
+    }
+}
+```
+
+##### Run it
+
+```bash
+composer test
+```
+
+##### Static analysis, while you are here
+
+```bash
+composer require --dev larastan/larastan
+nano phpstan.neon
+```
+
+```neon
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - app
+        - database
+        - routes
+        - tests
+```
+
+```bash
+composer analyse
+composer format
+```
+
+##### Next step: [Feature Tests](https://github.com/jp7io/laravel-apz/wiki/Feature-Tests)

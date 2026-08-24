@@ -1,111 +1,132 @@
 ## Association
 
-##### Generate basic model and migration for authors
+Articles get an author.
+
+##### Generate the model and migration
 
 ```bash
 php artisan make:model Author --migration
 ```
 
-##### Add custom fields and associations to migration up
+##### Describe the authors table
 
 ```bash
-nano database/migrations/*create_authors_table.php
+nano database/migrations/*_create_authors_table.php
 ```
 
 ```php
-    ...
-    public function up()
+    public function up(): void
     {
         Schema::create('authors', function (Blueprint $table) {
-            $table->increments('id');
+            $table->id();
             $table->string('name');
             $table->string('email');
             $table->timestamps();
         });
-
-        Schema::table('articles', function (Blueprint $table) {
-            $table->integer('author_id')->unsigned()->index()->default(1);
-            $table->foreign('author_id')
-                ->references('id')
-                ->on('authors');
-        });
     }
-    ...
 ```
 
-##### Migrate database
+##### Add the foreign key to articles
+
+The authors table has to exist before anything points at it, so this migration must sort
+before the articles one. Migrations run in filename order, so rename the articles migration
+to a later timestamp if it is not already.
 
 ```bash
-php artisan migrate
-```
-
-##### Add mass assign fields and get method for articles
-
-```bash
-nano app/Author.php
+nano database/migrations/*_create_articles_table.php
 ```
 
 ```php
-...
+            $table->id();
+            $table->string('title');
+            $table->text('content');
+            $table->foreignId('author_id')->constrained()->cascadeOnDelete();
+            $table->timestamps();
+```
+
+`foreignId('author_id')->constrained()` infers the `authors` table from the column name and
+writes the foreign key. `cascadeOnDelete()` decides what happens to an author's articles when
+the author goes: without it, deleting an author with articles fails on the constraint.
+
+##### Rebuild
+
+```bash
+php artisan migrate:fresh
+```
+
+##### Declare both sides of the relationship
+
+```bash
+nano app/Models/Author.php
+```
+
+```php
+<?php
+
+namespace App\Models;
+
+use Database\Factories\AuthorFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 class Author extends Model
 {
+    /** @use HasFactory<AuthorFactory> */
+    use HasFactory;
+
     protected $fillable = ['name', 'email'];
 
-    public function articles()
+    /** @return HasMany<Article, $this> */
+    public function articles(): HasMany
     {
-        return $this->hasMany('App\Article');
+        return $this->hasMany(Article::class);
     }
 }
 ```
 
-##### Add author_id to mass assign on articles model and add get author
-
 ```bash
-nano app/Article.php
+nano app/Models/Article.php
 ```
 
 ```php
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ArticleFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
 class Article extends Model
 {
+    /** @use HasFactory<ArticleFactory> */
+    use HasFactory;
+
     protected $fillable = ['title', 'content', 'author_id'];
 
-    public function author()
+    /** @return BelongsTo<Author, $this> */
+    public function author(): BelongsTo
     {
-        return $this->belongsTo('App\Author');
+        return $this->belongsTo(Author::class);
     }
 }
 ```
 
-##### Open console
+The return types matter to static analysis, and the `@use`/`@return` docblocks are what let
+PHPStan see through the generics. Neither is decoration.
+
+##### Try it
 
 ```bash
 php artisan tinker
 ```
 
-##### Create author
-
-```bash
-$author = App\Author::create(['name' => 'Author Name', 'email' => 'email@domain.local']);
+```php
+$author = App\Models\Author::create(['name' => 'Ada Lovelace', 'email' => 'ada@example.com']);
+$author->articles()->create(['title' => 'Notes', 'content' => 'On the analytical engine.']);
+App\Models\Article::first()->author->name;
 ```
 
-##### Add author to existing article
-
-```bash
-$article = App\Article::first();
-$article->update(['author_id' => $author->id]);
-```
-
-##### Update all articles to have a existing author
-
-```bash
-App\Article::query()->update(['author_id' => App\Author::first()->id]);
-```
-
-##### Add association to Git
-
-```bash
-git add .
-git commit -m "Add authors associations"
-```
-
-##### Next step: [Association Controller](https://github.com/jp7internet/laravel-apz/wiki/Association-Controller)
+##### Next step: [Association Controller](https://github.com/jp7io/laravel-apz/wiki/Association-Controller)

@@ -1,155 +1,83 @@
-# How to Run the App
+## Getting Started
 
-## Prerequisites
+The short version, for running the finished app rather than building it.
 
-##### Homebrew packages
+##### Requirements
 
-```bash
-brew install node
-brew install redis
-```
+PHP 8.4.1 or newer, Composer, Node 22 or newer. Docker only if you want the container stack.
 
-##### Install Bower and Gulp globally
+##### Clone and set up
 
 ```bash
-npm install -g bower
-npm install -g gulp
+git clone https://github.com/jp7io/laravel-apz.git
+cd laravel-apz
+composer setup
 ```
 
-##### Install app packages
+`composer setup` installs both dependency sets, copies `.env`, generates the application key,
+creates and migrates the sqlite database and builds the front end.
+
+##### Run it
 
 ```bash
-npm install
-bower install
-composer install
+composer dev
 ```
 
-##### Set environment variables
+That runs the web server, Vite, a queue worker and a log tail together. The app answers on
+http://localhost:8011.
 
-```bash
-nano .env
-```
-
-```bash
-APP_ENV=local
-APP_DEBUG=true
-APP_KEY=SomeRandomString
-
-DB_CONNECTION=sqlite
-
-CACHE_DRIVER=redis
-SESSION_DRIVER=file
-QUEUE_DRIVER=redis
-
-MAIL_DRIVER=smtp
-MAIL_HOST=mailtrap.io
-MAIL_PORT=2525
-MAIL_USERNAME=null
-MAIL_PASSWORD=null
-MAIL_ENCRYPTION=null
-
-MAIL_ADDRESS=youruser@yourmail.com
-MAIL_NAME="Laravel Apz"
-
-RECAPTCHA_PUBLIC_KEY=YourCaptchaPublicKey
-RECAPTCHA_PRIVATE_KEY=YourCaptchaPrivateKey
-
-WEATHER_APPID=YOUR_WEATHER_APPID
-```
-
-##### Generate app key
-
-```bash
-php artisan key:generate
-```
-
-##### Compile assets
-
-```bash
-gulp
-```
-
-##### Create and migrate database
-
-```bash
-touch database/database.sqlite
-php artisan migrate
-```
-
-##### Run
+Or just the server, using the assets already built:
 
 ```bash
 php artisan serve
 ```
 
-```bash
-redis-server
-```
+##### Put some data in it
 
 ```bash
-php artisan queue:listen
+php artisan db:seed
 ```
+
+##### Optional keys
+
+Neither is required. Without them the feature stays out of the way rather than failing.
+
+| Key | Turns on |
+|---|---|
+| `OPENWEATHER_KEY` | the temperature in the navbar |
+| `RECAPTCHA_SITE_KEY` and `RECAPTCHA_SECRET_KEY` | reCAPTCHA v2 on every form |
+
+##### Tests
 
 ```bash
-php artisan schedule:run
+composer test
+composer analyse
+composer format
+
+npx playwright install chromium
+npm run e2e:all
 ```
 
-##### Open in the browser
+The browser suite truncates the database before each script. Re-seed afterwards with
+`php artisan db:seed`.
+
+##### Containers
 
 ```bash
-open http://localhost:8000
+APP_KEY=$(php artisan key:generate --show) docker compose up -d --build
+open http://localhost:8012
 ```
 
-# Testing
+See [Deploy with Docker](https://github.com/jp7io/laravel-apz/wiki/Deploy-with-Docker).
 
-##### Prerequisites
+##### Ports
 
-```bash
-brew install selenium-server-standalone
-brew install php70-xdebug
-```
+| Port | What |
+|---|---|
+| 8011 | `artisan serve`, pinned via `SERVER_PORT` |
+| 5177 | Vite dev server, `strictPort` |
+| 8012 | the compose stack |
 
-##### Set environment variables for testing
-
-```bash
-cp .env .env.testing
-nano .env.testing
-```
-
-```bash
-APP_ENV=testing
-...
-SQLITE_FILE=testing.sqlite
-...
-```
-
-##### Create and migrate database
-
-```bash
-touch database/testing.sqlite
-php artisan migrate --env=testing
-```
-
-##### Run servers, queues listeners and schedules
-
-```bash
-php artisan serve --env=testing
-```
-
-```bash
-redis-server
-```
-
-```bash
-php artisan queue:listen
-```
-
-##### Run Selenium and tests
-
-```bash
-selenium-server
-```
-
-```bash
-vendor/bin/codecept run
-```
+All three are pinned and refuse to move rather than sliding onto a neighbouring project, which
+on a machine running several apps is the difference between a startup error and quietly serving
+someone else's application.
