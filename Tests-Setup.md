@@ -1,6 +1,5 @@
 ## Tests Setup
 
-The 5.2 version ran Codeception with three suites, a Selenium server and a `codeception.yml`.
 Laravel ships PHPUnit configured, so this step is mostly about knowing where the traps are.
 
 ##### What is already there
@@ -182,8 +181,7 @@ class ArticleFactory extends Factory
 }
 ```
 
-Factories are classes now, one per model, resolved from the model's `HasFactory` trait. Laravel
-5.2 defined them all as closures in `database/factories/ModelFactory.php`.
+Factories are classes, one per model, resolved from the model's `HasFactory` trait.
 
 ```bash
 nano database/seeders/DatabaseSeeder.php

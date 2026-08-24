@@ -8,8 +8,7 @@ cd laravel-apz
 ```
 
 Laravel 13 needs PHP 8.4.1 or newer. The installer already gives you Vite, Tailwind and a
-sqlite database, so most of what the 5.2 version of this guide installed by hand is now the
-default.
+sqlite database, so there is very little left to configure by hand.
 
 ##### Look at what you were given
 

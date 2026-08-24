@@ -1,11 +1,10 @@
 ## Deploy with Docker
 
-The 5.2 version of this guide had three deploy chapters: Heroku, Forge and Elastic Beanstalk.
-Heroku's free tier is gone and both live demos are dead. A container image is the one artefact
-that runs the same on all of them and on nothing in particular, so this replaces all three.
+A container image is the one artefact that runs the same on a PaaS, on a managed server, on a
+cloud container service and on nothing in particular, which is why this is the only deploy
+chapter.
 
-One image, three roles: the web server, a queue worker and the scheduler. That is the shape the
-old Heroku `Procfile` described with its `web:` and `worker:` lines.
+One image, three roles: the web server, a queue worker and the scheduler.
 
 ##### What to leave out of the image
 

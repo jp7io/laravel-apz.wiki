@@ -1,9 +1,8 @@
 ## Basic Template
 
-Every view so far renders a fragment with no `<html>` around it. Laravel 5.2 solved that with
-`@extends` and `@yield`. Blade components are the modern answer, and they compose better: a
-component is a view that takes arguments, so the layout can decide things rather than just
-provide holes.
+Every view so far renders a fragment with no `<html>` around it. Blade components are the way
+to fix that, and they compose better than template inheritance: a component is a view that takes
+arguments, so the layout can decide things rather than just provide holes.
 
 ##### Create the layout component
 

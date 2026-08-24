@@ -11,8 +11,8 @@ the request returns immediately.
 Mail::to($request->string('email')->value())->queue(new ArticleRecommendation($article));
 ```
 
-That is the whole change. Laravel 5.2 needed a `Job` class in `app/Jobs`, `DispatchesJobs` on
-the controller, and `Mail::queue()` with a closure. None of that exists now.
+That is the whole change: no job class, no `DispatchesJobs` trait on the controller, and no
+closure.
 
 ##### Pick a driver
 

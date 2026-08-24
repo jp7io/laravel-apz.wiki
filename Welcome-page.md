@@ -26,9 +26,8 @@ nano routes/web.php
 Route::view('/', 'welcome');
 ```
 
-`Route::view()` is the shorthand for a route that renders a view and nothing else. The 5.2
-version wrote a closure returning `view('welcome')`, which does the same thing with more
-ceremony.
+`Route::view()` is the shorthand for a route that renders a view and nothing else, and says so
+more plainly than a closure returning `view('welcome')`.
 
 ##### Look at it
 

@@ -1,9 +1,8 @@
 ## Ajax CRUD
 
 Creating an article opens the form in a modal, submits it without leaving the page, and swaps
-the refreshed list back in. The 5.2 version did this with jQuery and jquery-ujs, driven by
-`data-remote` attributes. Both are unmaintained, and neither is needed: `fetch` and the native
-`<dialog>` element cover it in about seventy lines with no dependency at all.
+the refreshed list back in. `fetch` and the native `<dialog>` element cover that in about
+seventy lines, with no jQuery and no dependency at all.
 
 ##### The dialog
 
@@ -149,7 +148,7 @@ nano resources/views/articles/index.blade.php
 <x-button href="{{ route('articles.create') }}" data-remote>New Article</x-button>
 ```
 
-Only this one link is marked. Editing stays a full page load, as it was in 5.2.
+Only this one link is marked. Editing stays a full page load.
 
 ##### Watch out for the id
 

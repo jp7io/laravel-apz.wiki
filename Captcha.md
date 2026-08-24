@@ -1,7 +1,7 @@
 ## Captcha
 
-The 5.2 version used `greggilbert/recaptcha`, which is abandoned. A custom validation rule
-covers it in forty lines and adds no dependency.
+The reCAPTCHA integration packages for Laravel are abandoned. A custom validation rule covers
+it in forty lines and adds no dependency.
 
 ##### Configure the keys
 
@@ -90,7 +90,8 @@ why the setting is checked rather than assumed.
 **`public bool $implicit = true`.** Without it this rule is a security hole. Laravel skips the
 rules for an attribute that is absent from the request, unless the rule declares itself
 implicit, so a request that simply omitted `g-recaptcha-response` walked straight past a fully
-configured captcha. The 5.2 version got this right by accident, with `required|recaptcha`.
+configured captcha. Adding `required` to the rule set would also close it, by making the
+presence check explicit; declaring the rule implicit closes it wherever the rule is used.
 
 ##### Apply it
 

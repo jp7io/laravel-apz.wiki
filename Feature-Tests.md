@@ -1,7 +1,7 @@
 ## Feature Tests
 
 A feature test sends a real request through the whole framework and asserts on the response.
-This is what the Codeception functional suite did, without Codeception.
+No browser and no extra tooling: it is PHPUnit driving the application in process.
 
 ##### The articles
 

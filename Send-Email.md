@@ -6,9 +6,8 @@
 php artisan make:mail ArticleRecommendation --markdown=emails.article
 ```
 
-Laravel 5.2 sent mail with `Mail::send('emails.article', $data, function ($message) { ... })`,
-a closure configuring the message. Mailables replaced that: the class is the message, so it can
-be constructed, queued, rendered and asserted on in a test.
+A mailable is the message as a class, so it can be constructed, queued, rendered and asserted
+on in a test, rather than assembled inside a closure at the call site.
 
 ##### Write it
 

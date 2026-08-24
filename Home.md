@@ -7,7 +7,7 @@
 * Screencast:
 https://www.youtube.com/watch?v=AKFoJ2YDPmI&list=PLFEMeqXSeh3xpnSCvL66t87_LcTNYOoFL (portuguese only)
 
-> The screencast records the original Laravel 5.2 build and has not been re-recorded. The
+> The screencast records an earlier build of this app and has not been re-recorded. The
 > application it builds is the same one; the commands and the framework APIs are not.
 
 #### Step-by-Step Tutorial

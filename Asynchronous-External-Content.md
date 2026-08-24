@@ -2,9 +2,9 @@
 
 The navbar shows the current temperature in Sao Paulo, from the OpenWeather API.
 
-The 5.2 version fetched it in the browser with `$.getJSON`, which put the API key in the page
-source where anyone could read it. Do it on the server instead. This step builds the naive
-version; [Cached External Content](https://github.com/jp7io/laravel-apz/wiki/Cached-External-Content)
+Fetching it in the browser would put the API key in the page source where anyone could read
+it, so do it on the server. This step builds the naive version;
+[Cached External Content](https://github.com/jp7io/laravel-apz/wiki/Cached-External-Content)
 fixes what is wrong with it.
 
 ##### Get a key
@@ -95,9 +95,9 @@ The first, naive version:
     }
 ```
 
-`Http` is Laravel's HTTP client, a wrapper around Guzzle. It replaces `file_get_contents`,
-which the 5.2 version used and which returns `false` on failure, so a bad response became
-`json_decode(false)` and then a fatal on the next property read.
+`Http` is Laravel's HTTP client, a wrapper around Guzzle. Prefer it to `file_get_contents`,
+which returns `false` on failure, so a bad response becomes `json_decode(false)` and then a fatal
+on the next property read.
 
 ##### Show it
 

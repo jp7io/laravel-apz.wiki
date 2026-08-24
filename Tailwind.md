@@ -1,9 +1,7 @@
 ## Tailwind
 
-The 5.2 version of this guide installed Bootstrap 3 through Bower, compiled it with Gulp and
-Laravel Elixir, and committed a `gulpfile.js`. Bower is deprecated, Elixir was replaced by Mix
-and Mix by Vite. A new Laravel already ships Vite and Tailwind, so this step is mostly deleting
-the question.
+A new Laravel already ships Vite and Tailwind, so this step is mostly deleting the question.
+There is no asset pipeline to install, no `gulpfile.js`, and no second package manager.
 
 ##### What the installer gave you
 

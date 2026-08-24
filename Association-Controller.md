@@ -130,7 +130,7 @@ class AuthorRequest extends FormRequest
 
 Laravel's bare `email` rule is RFC validation, which accepts `debug@debug` as a valid address.
 These addresses get posted to, so `email:filter` is the rule that belongs here: it is
-`filter_var` with `FILTER_VALIDATE_EMAIL`, which is what the `email` rule meant in Laravel 5.2.
+`filter_var` with `FILTER_VALIDATE_EMAIL`.
 
 ##### Let articles choose an author
 
@@ -156,7 +156,7 @@ nano app/Http/Controllers/ArticlesController.php
     }
 ```
 
-`pluck('name', 'id')` replaces 5.2's `lists('name', 'id')`, which was removed in Laravel 5.3.
+`pluck('name', 'id')` gives exactly the `id => name` map a `<select>` needs.
 
 ##### Validate the author
 

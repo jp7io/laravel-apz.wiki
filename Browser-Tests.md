@@ -5,8 +5,8 @@ Some of this app cannot be tested by any HTTP test. The create form arrives in a
 Vite has to have built. A broken build is a 200 whose page does nothing when clicked, and no
 feature test can tell the difference.
 
-The 5.2 version used Codeception's WebDriver suite against a Selenium server. This uses
-Playwright directly, driven by plain node scripts: no runner, no config file, no Java.
+This uses Playwright directly, driven by plain node scripts: no runner, no config file, no
+Selenium server and no Java.
 
 ##### Install it
 
@@ -208,8 +208,8 @@ class DbTruncate extends Command
 }
 ```
 
-`Schema::getTableListing()` is native since Laravel 11. The 5.2 version needed
-`doctrine/dbal` and `DB::connection()->getDoctrineSchemaManager()->listTableNames()`.
+`Schema::getTableListing()` is native since Laravel 11, so listing tables needs no
+`doctrine/dbal`.
 
 ##### A whole-site sweep
 

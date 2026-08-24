@@ -1,7 +1,7 @@
 ## Continuous Integration
 
-The 5.2 version used Codeship, with a `codeship-steps.yml`, a Selenium server to boot and
-Code Climate for coverage. GitHub Actions runs in the repository the code already lives in.
+GitHub Actions runs in the repository the code already lives in, so there is no third-party
+CI service to connect and no separate machine to describe.
 
 ##### The workflow
 

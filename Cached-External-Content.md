@@ -162,8 +162,8 @@ class WeatherUpdate extends Command
 }
 ```
 
-Commands in `app/Console/Commands` are registered automatically. Laravel 5.2 needed each one
-listed in a `$commands` array on the console kernel.
+Commands in `app/Console/Commands` are registered automatically, with nothing to list
+anywhere.
 
 ##### Schedule it
 

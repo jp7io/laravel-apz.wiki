@@ -87,7 +87,6 @@ GET|HEAD   articles/{article}/recommendations/create
 POST       articles/{article}/recommendations
 ```
 
-The `{article}` parameter is singular without being asked. Laravel 5.2 needed
-`Route::singularResourceParameters()` for that; it has been the default since 5.3.
+The `{article}` parameter is singular without being asked. That is the default.
 
 ##### Next step: [Basic Template](https://github.com/jp7io/laravel-apz/wiki/Basic-Template)

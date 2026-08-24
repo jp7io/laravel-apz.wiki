@@ -1,8 +1,7 @@
 ## Views
 
-The 5.2 version of this guide used `laravelcollective/html` for `Form::open()` and
-`Form::text()`. That package is abandoned. Blade components replace it, and they are part of
-the framework rather than a dependency.
+Forms are plain HTML plus Blade directives. The form-builder packages for Laravel are
+abandoned, and nothing here needs one.
 
 ##### Create the views directory
 
